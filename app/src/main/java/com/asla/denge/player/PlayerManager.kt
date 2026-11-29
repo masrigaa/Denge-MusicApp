@@ -468,65 +468,69 @@ class PlayerManager(
     private val artworkCache = object : android.util.LruCache<String, ByteArray>(30) {}
 
     private suspend fun getOrFetchArtworkBytes(videoId: String, url: String?): ByteArray? {
-        if (url.isNullOrBlank()) return null
+        val candidates = com.asla.denge.util.getThumbnailFallbackChain(url, videoId)
+        if (candidates.isEmpty()) return null
         synchronized(artworkCache) {
             artworkCache.get(videoId)?.let { return it }
         }
 
         return withContext(Dispatchers.IO) {
-            try {
-                val connection = java.net.URL(url).openConnection() as java.net.HttpURLConnection
-                connection.connectTimeout = 3000
-                connection.readTimeout = 4000
-                connection.instanceFollowRedirects = true
-                val bytes = connection.inputStream.use { it.readBytes() }
-                if (bytes.isNotEmpty()) {
-                    val bitmap = android.graphics.BitmapFactory.decodeByteArray(bytes, 0, bytes.size)
-                    if (bitmap != null) {
-                        val isYtThumbnail = url.contains("ytimg.com") || url.contains("youtube.com")
-                        val croppedBitmap = if (isYtThumbnail && bitmap.width > 0 && bitmap.height > 0) {
-                            val ratio = bitmap.width.toFloat() / bitmap.height.toFloat()
-                            if (ratio in 1.25f..1.4f) {
-                                // 4:3 letterboxed thumbnail (e.g. 480x360 with 45px top/bottom black bars)
-                                val activeH = (bitmap.height * 0.75f).toInt()
-                                val top = (bitmap.height - activeH) / 2
-                                val squareDim = activeH.coerceAtMost(bitmap.width)
-                                val left = (bitmap.width - squareDim) / 2
-                                android.graphics.Bitmap.createBitmap(bitmap, left, top, squareDim, squareDim)
-                            } else {
-                                bitmap
-                            }
+            for (candidateUrl in candidates) {
+                var connection: java.net.HttpURLConnection? = null
+                try {
+                    connection = java.net.URL(candidateUrl).openConnection() as java.net.HttpURLConnection
+                    connection.connectTimeout = 3000
+                    connection.readTimeout = 4000
+                    connection.instanceFollowRedirects = true
+                    if (connection.responseCode !in 200..299) continue
+                    val bytes = connection.inputStream.use { it.readBytes() }
+                    if (bytes.isEmpty()) continue
+                    val bitmap = android.graphics.BitmapFactory.decodeByteArray(bytes, 0, bytes.size) ?: continue
+                    val isYtThumbnail = candidateUrl.contains("ytimg.com") || candidateUrl.contains("youtube.com")
+                    val croppedBitmap = if (isYtThumbnail && bitmap.width > 0 && bitmap.height > 0) {
+                        val ratio = bitmap.width.toFloat() / bitmap.height.toFloat()
+                        if (ratio in 1.25f..1.4f) {
+                            // 4:3 letterboxed thumbnail (e.g. 480x360 with 45px top/bottom black bars)
+                            val activeH = (bitmap.height * 0.75f).toInt()
+                            val top = (bitmap.height - activeH) / 2
+                            val squareDim = activeH.coerceAtMost(bitmap.width)
+                            val left = (bitmap.width - squareDim) / 2
+                            android.graphics.Bitmap.createBitmap(bitmap, left, top, squareDim, squareDim)
                         } else {
                             bitmap
                         }
-
-                        val maxDim = 512
-                        val width = croppedBitmap.width
-                        val height = croppedBitmap.height
-                        val scaled = if (width > maxDim || height > maxDim) {
-                            val ratio = width.toFloat() / height.toFloat()
-                            val (newW, newH) = if (ratio > 1f) {
-                                maxDim to (maxDim / ratio).toInt().coerceAtLeast(1)
-                            } else {
-                                (maxDim * ratio).toInt().coerceAtLeast(1) to maxDim
-                            }
-                            android.graphics.Bitmap.createScaledBitmap(croppedBitmap, newW, newH, true)
-                        } else {
-                            croppedBitmap
-                        }
-                        val outputStream = java.io.ByteArrayOutputStream()
-                        scaled.compress(android.graphics.Bitmap.CompressFormat.JPEG, 85, outputStream)
-                        val compressedBytes = outputStream.toByteArray()
-                        synchronized(artworkCache) {
-                            artworkCache.put(videoId, compressedBytes)
-                        }
-                        return@withContext compressedBytes
+                    } else {
+                        bitmap
                     }
+
+                    val maxDim = 512
+                    val width = croppedBitmap.width
+                    val height = croppedBitmap.height
+                    val scaled = if (width > maxDim || height > maxDim) {
+                        val ratio = width.toFloat() / height.toFloat()
+                        val (newW, newH) = if (ratio > 1f) {
+                            maxDim to (maxDim / ratio).toInt().coerceAtLeast(1)
+                        } else {
+                            (maxDim * ratio).toInt().coerceAtLeast(1) to maxDim
+                        }
+                        android.graphics.Bitmap.createScaledBitmap(croppedBitmap, newW, newH, true)
+                    } else {
+                        croppedBitmap
+                    }
+                    val outputStream = java.io.ByteArrayOutputStream()
+                    scaled.compress(android.graphics.Bitmap.CompressFormat.JPEG, 85, outputStream)
+                    val compressedBytes = outputStream.toByteArray()
+                    synchronized(artworkCache) {
+                        artworkCache.put(videoId, compressedBytes)
+                    }
+                    return@withContext compressedBytes
+                } catch (_: Exception) {
+                    // Try next fallback candidate
+                } finally {
+                    connection?.disconnect()
                 }
-                null
-            } catch (_: Exception) {
-                null
             }
+            null
         }
     }
 

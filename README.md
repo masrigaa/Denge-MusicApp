@@ -168,6 +168,6 @@ Explore technical architecture, design guidelines, and contribution rules in the
 ---
 
 <p align="center">
-  Crafted with ☕ by <b>Asla</b> &nbsp;•&nbsp; <i>Version 2.1.7 &nbsp;•&nbsp; Last Updated: November 2026</i>
+  Crafted with ☕ by <b>Asla</b> &nbsp;•&nbsp; <i>Version 2.1.8 &nbsp;•&nbsp; Last Updated: November 2026</i>
 </p>
 

@@ -12,7 +12,10 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -26,7 +29,8 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil3.compose.AsyncImage
-import com.asla.denge.util.toHdThumbnailUrl
+import com.asla.denge.util.getThumbnailFallbackChain
+import com.asla.denge.util.isLetterboxedYtThumbnailUrl
 
 // Intentionally theme-independent: Physical album artwork simulation and vinyl disc fallback gradient
 private val TrackArtworkFallbackGradient = Brush.linearGradient(
@@ -54,9 +58,11 @@ fun TrackArtwork(
     iconSize: Dp = 24.dp,
     showBorder: Boolean = false,
 ) {
-    val resolvedUrl = remember(thumbnailUrl, videoId) {
-        toHdThumbnailUrl(thumbnailUrl, videoId)
+    val candidates = remember(thumbnailUrl, videoId) {
+        getThumbnailFallbackChain(thumbnailUrl, videoId)
     }
+    var candidateIndex by remember(candidates) { mutableIntStateOf(0) }
+    val resolvedUrl = candidates.getOrNull(candidateIndex).orEmpty()
 
     val initial = remember(title) {
         title.trim().take(1).uppercase().ifBlank { "♪" }
@@ -97,16 +103,21 @@ fun TrackArtwork(
 
         // Live artwork image
         if (resolvedUrl.isNotBlank()) {
-            val isYtVideoThumbnail = remember(resolvedUrl) {
-                resolvedUrl.contains("ytimg.com") || resolvedUrl.contains("youtube.com")
+            val needsLetterboxCrop = remember(resolvedUrl) {
+                isLetterboxedYtThumbnailUrl(resolvedUrl)
             }
             AsyncImage(
                 model = resolvedUrl,
                 contentDescription = title,
+                onError = {
+                    if (candidateIndex < candidates.lastIndex) {
+                        candidateIndex++
+                    }
+                },
                 modifier = Modifier
                     .fillMaxSize()
                     .then(
-                        if (isYtVideoThumbnail) {
+                        if (needsLetterboxCrop) {
                             Modifier.graphicsLayer {
                                 scaleX = 1.34f
                                 scaleY = 1.34f

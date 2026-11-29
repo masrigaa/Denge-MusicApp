@@ -22,9 +22,10 @@ fun toHdThumbnailUrl(url: String?, videoId: String? = null): String {
     }
 
     // For any YouTube video or music video where videoId is available:
-    // https://i.ytimg.com/vi/{id}/hqdefault.jpg is 100% static, signature-free, and universally reliable!
+    // Prefer maxresdefault.jpg (1280x720, 16:9, no black bars); callers with fallback support
+    // should use getThumbnailFallbackChain() to fall back to sddefault/hqdefault on 404.
     if (!cleanVideoId.isNullOrBlank()) {
-        return "https://i.ytimg.com/vi/$cleanVideoId/hqdefault.jpg"
+        return "https://i.ytimg.com/vi/$cleanVideoId/maxresdefault.jpg"
     }
 
     if (rawUrl.isBlank()) return ""
@@ -38,12 +39,52 @@ fun toHdThumbnailUrl(url: String?, videoId: String? = null): String {
     if (normalized.contains("ytimg.com") || normalized.contains("youtube.com")) {
         val base = normalized.substringBefore("?")
         return base
-            .replace("/default.jpg", "/hqdefault.jpg")
-            .replace("/mqdefault.jpg", "/hqdefault.jpg")
-            .replace("/sddefault.jpg", "/hqdefault.jpg")
+            .replace("/default.jpg", "/maxresdefault.jpg")
+            .replace("/mqdefault.jpg", "/maxresdefault.jpg")
+            .replace("/hqdefault.jpg", "/maxresdefault.jpg")
+            .replace("/sddefault.jpg", "/maxresdefault.jpg")
     }
 
     return normalized
+}
+
+/**
+ * Returns an ordered list of candidate thumbnail URLs from highest to lowest resolution.
+ * For Google CDN album covers (googleusercontent.com / ggpht.com), returns a single HD square URL.
+ * For YouTube video thumbnails, returns maxresdefault (1280x720) -> sddefault (640x480) -> hqdefault (480x360).
+ */
+fun getThumbnailFallbackChain(url: String?, videoId: String? = null): List<String> {
+    val rawUrl = url?.trim() ?: ""
+    if (rawUrl.contains("googleusercontent.com") || rawUrl.contains("ggpht.com")) {
+        return listOf(toHdThumbnailUrl(url, videoId)).filter { it.isNotBlank() }
+    }
+
+    val cleanVideoId = videoId?.trim()?.ifBlank { null } ?: extractVideoIdFromUrl(url)
+    if (!cleanVideoId.isNullOrBlank()) {
+        return listOf(
+            "https://i.ytimg.com/vi/$cleanVideoId/maxresdefault.jpg",
+            "https://i.ytimg.com/vi/$cleanVideoId/sddefault.jpg",
+            "https://i.ytimg.com/vi/$cleanVideoId/hqdefault.jpg",
+        )
+    }
+
+    val single = toHdThumbnailUrl(url, videoId)
+    return if (single.isNotBlank()) listOf(single) else emptyList()
+}
+
+/**
+ * Returns true when the URL is a 4:3 letterboxed YouTube video thumbnail (sddefault/hqdefault/mqdefault/default/0.jpg)
+ * that requires extra center zoom to crop out top/bottom black bars.
+ * Returns false for 16:9 maxresdefault.jpg and square album artwork.
+ */
+fun isLetterboxedYtThumbnailUrl(url: String): Boolean {
+    if (!url.contains("ytimg.com") && !url.contains("youtube.com")) return false
+    val base = url.substringBefore("?")
+    return base.endsWith("/sddefault.jpg") ||
+        base.endsWith("/hqdefault.jpg") ||
+        base.endsWith("/mqdefault.jpg") ||
+        base.endsWith("/default.jpg") ||
+        base.endsWith("/0.jpg")
 }
 
 /**
