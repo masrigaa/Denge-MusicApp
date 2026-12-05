@@ -30,43 +30,42 @@
 
 ## 📸 Screenshots Showcase
 
-### 🌟 Core Experience & Navigation (8 Screens)
+### 🌟 Core Experience & Navigation (9 Screens)
 <p align="center">
-  <img src="./docs/screenshots/01_get_started.jpg" width="23%" alt="Get Started / Onboarding" />
+  <img src="./docs/screenshots/01_get_started.jpg" width="28%" alt="Get Started / Onboarding" />
   &nbsp;
-  <img src="./docs/screenshots/02_home.jpg" width="23%" alt="Home Screen" />
+  <img src="./docs/screenshots/02_home.jpg" width="28%" alt="Home Screen" />
   &nbsp;
-  <img src="./docs/screenshots/03_search.jpg" width="23%" alt="Search Screen" />
-  &nbsp;
-  <img src="./docs/screenshots/04_library.jpg" width="23%" alt="Library Screen" />
+  <img src="./docs/screenshots/03_search.jpg" width="28%" alt="Search Screen" />
 </p>
 <p align="center">
-  <sub><i>1. Get Started &nbsp;•&nbsp; 2. Home Feed &nbsp;•&nbsp; 3. Search & Genres &nbsp;•&nbsp; 4. Library & Liked</i></sub>
+  <sub><i>1. Get Started &nbsp;•&nbsp; 2. Home Feed &nbsp;•&nbsp; 3. Search & Genres</i></sub>
 </p>
 
 <br />
 
 <p align="center">
-  <img src="./docs/screenshots/05_settings.jpg" width="23%" alt="Settings Screen" />
+  <img src="./docs/screenshots/04_library.jpg" width="28%" alt="Library Screen" />
   &nbsp;
-  <img src="./docs/screenshots/06_now_playing_1.jpg" width="23%" alt="Now Playing (Light Theme)" />
+  <img src="./docs/screenshots/05_settings.jpg" width="28%" alt="Settings Screen" />
   &nbsp;
-  <img src="./docs/screenshots/07_now_playing_2.jpg" width="23%" alt="Now Playing (Dark Theme)" />
-  &nbsp;
-  <img src="./docs/screenshots/08_queue.jpg" width="23%" alt="Queue Bottom Sheet" />
+  <img src="./docs/screenshots/06_now_playing_1.jpg" width="28%" alt="Now Playing (Light Theme)" />
 </p>
 <p align="center">
-  <sub><i>5. Settings &nbsp;•&nbsp; 6. Now Playing 1 (Light) &nbsp;•&nbsp; 7. Now Playing 2 (Dark) &nbsp;•&nbsp; 8. Queue Sheet</i></sub>
+  <sub><i>4. Library & Liked &nbsp;•&nbsp; 5. Settings &nbsp;•&nbsp; 6. Now Playing 1 (Light)</i></sub>
 </p>
 
 <br />
 
-### 🎤 Swipe Flip-Card Lyrics & Romaji
 <p align="center">
-  <img src="./docs/screenshots/09_lyrics_flip_card.jpg" width="26%" alt="Swipe Flip-Card Lyrics with Romaji" />
+  <img src="./docs/screenshots/07_now_playing_2.jpg" width="28%" alt="Now Playing (Dark Theme)" />
+  &nbsp;
+  <img src="./docs/screenshots/08_queue.jpg" width="28%" alt="Queue Bottom Sheet" />
+  &nbsp;
+  <img src="./docs/screenshots/09_lyrics_flip_card.jpg" width="28%" alt="Swipe Flip-Card Lyrics & Romaji" />
 </p>
 <p align="center">
-  <sub><i>Swipe left/right on the Now Playing artwork to flip to synced LRCLIB lyrics with Romaji & Sync toggles</i></sub>
+  <sub><i>7. Now Playing 2 (Dark) &nbsp;•&nbsp; 8. Queue Sheet &nbsp;•&nbsp; 9. Swipe Flip-Card Lyrics & Romaji</i></sub>
 </p>
 
 <br />
@@ -146,7 +145,7 @@
    Launch **Déngé**, pick your favorite genres or tracks, and enjoy unlimited music!
 
 > 💡 **Background Playback Optimization Tip:**  
-> On select Android devices, aggressive battery management may restrict background network activity. For seamless background playback, navigate to **Déngé App Info > Battery Usage**, and select **"Unrestricted"**.
+> Déngé includes a built-in **1-Tap Unrestricted Battery** prompt (also accessible anytime under **Settings → Background Battery**). On select OEMs (e.g., Xiaomi/Oppo/Vivo), you may additionally allow Autostart if aggressive battery management pauses playback.
 
 ---
 
@@ -159,8 +158,9 @@
 | **Operating System** | Android 12 (API 31) | Android 13, 14, 15, 16+ |
 | **App Size** | ~38 MB | ~38 MB |
 | **RAM** | 2 GB | 3 GB or more |
-| **Network** | Wi-Fi / Cellular (3G/4G/5G) | Stable connection |
-| **Permissions** | Internet, Media Notification | No contacts/camera needed |
+| **Storage (Audio Cache)** | 150 MB (LRU rolling) | 200 MB+ free space |
+| **Network** | Wi-Fi / Cellular (Offline for cached tracks) | Stable connection |
+| **Permissions** | Internet, Media Notification, Battery Exemption | No contacts/camera needed |
 
 </div>
 

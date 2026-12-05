@@ -288,3 +288,8 @@ erDiagram
 ---
 
 *Last updated: December 2026 • Database Schema Specification Version 2.2.5*
+
+### Non-Room Storage & Caches (v2.2.5)
+- **Settings Preferences (`denge_settings_prefs` / DataStore)**: Stores `audio_quality`, `theme_mode`, `auto_show_romanization`, `auto_sync_lyrics`, and `battery_prompt_dismissed`.
+- **Playback Disk Cache (`SimpleCache`, 150 MB LRU)**: Keyed by `audio_<videoId>_<quality>` for offline playback of cached tracks.
+- **Lyrics RAM Cache (`LyricsClient.cache`, 60-entry `LruCache`)**: Stores parsed lyrics and pre-computed Romaji in memory only (0 KB disk footprint; offline failures are never cached).

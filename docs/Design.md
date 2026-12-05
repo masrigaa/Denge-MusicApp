@@ -236,7 +236,7 @@ For search result tabs (Songs · Artists · Albums · Playlists):
 
 ### 3.9 Bottom Sheet
 
-Used for: Lyrics, Equalizer, New Playlist
+Used for: Lyrics Flip-Card (180° 3D sleeve rotation on artwork swipe with centered active line, `Romaji` & `Sync` pills, and dedicated `LYRICS` Settings card), Equalizer, New Playlist
 
 | Property       | Value                                                      |
 |----------------|------------------------------------------------------------|
