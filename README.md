@@ -183,6 +183,7 @@ Explore technical architecture, design guidelines, and contribution rules in the
 - **Educational Purpose**: Déngé is an open-source media player developed strictly for educational, research, and personal use.
 - **Trademarks**: YouTube and YouTube Music are registered trademarks of Google LLC. This project is not affiliated with, sponsored by, or endorsed by Google LLC.
 - **Fair Use**: This application does not host or distribute copyrighted audio files; all streams are resolved directly from public endpoints by the client device.
+- **Open-Source Libraries**: Built with MIT and Apache-2.0 licensed libraries (including AndroidX Media3, Ktor, Room, Koin, Coil 3, and Atilika Kuromoji IPADIC), with synced lyrics powered by LRCLIB.
 
 ---
 

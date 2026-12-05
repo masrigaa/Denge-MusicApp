@@ -36,7 +36,8 @@ Déngé is architected with a **Privacy-First & Zero-Backend** philosophy:
 | DI | Koin | 4.0+ | Lightweight dependency injection without code-gen overhead |
 | Navigation | Jetpack Navigation Compose | 2.8+ | Type-safe navigation framework |
 | Image Loading | Coil 3 | 3.0+ | Modern Kotlin Multiplatform & Compose image loader |
-| Build System | Gradle (Kotlin DSL) | 8.7+ | Standard Android build tooling |
+| Lyrics & Romaji | LRCLIB API + Kuromoji IPADIC | 0.9.0 | Time-synced lyrics & offline Japanese Kanji/Kana Romaji (Apache-2.0) |
+| Build System | Gradle (Kotlin DSL) | 9.7+ | Standard Android build tooling |
 
 ---
 
