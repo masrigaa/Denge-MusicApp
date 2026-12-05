@@ -61,6 +61,16 @@
 
 <br />
 
+### 🎤 Swipe Flip-Card Lyrics & Romaji
+<p align="center">
+  <img src="./docs/screenshots/09_lyrics_flip_card.jpg" width="26%" alt="Swipe Flip-Card Lyrics with Romaji" />
+</p>
+<p align="center">
+  <sub><i>Swipe left/right on the Now Playing artwork to flip to synced LRCLIB lyrics with Romaji & Sync toggles</i></sub>
+</p>
+
+<br />
+
 ### 🎨 HD Artwork Preview Modal (6 Styles)
 <p align="center">
   <img src="./docs/screenshots/artwork_01.jpg" width="31%" alt="Artwork Preview 1 - DYNA MIND" />
@@ -106,8 +116,17 @@
   - **Liked Songs (♥)** & Custom Playlists stored safely on your local device.
   - Search history with instant recall and playback history.
 
-- **🔗 HD Artwork Preview & Quick Share**  
-  Tap the album art in the Now Playing screen to inspect HD cover artwork, and tap **Share** to copy the track link directly to your clipboard in a single tap.
+- **🎤 Swipe Flip-Card Lyrics & Multi-Script Romaji**  
+  Swipe left or right on the Now Playing artwork to flip smoothly to focused, time-synced lyrics powered by **LRCLIB** with automatic cover/remix title sanitization, **Kuromoji** Japanese Kanji/Kana Romaji (auto-released from RAM after conversion), Korean Hangul liaison, and Android ICU transliteration for other scripts. Includes quick **Romaji** & **Sync** toggles plus dedicated defaults in Settings.
+
+- **💾 Offline Audio Cache & Network Resilience**  
+  Tracks are keyed per video ID and quality (`customCacheKey`) inside a 150 MB rolling `SimpleCache`. Previously cached songs play offline even after cold-starting the app, backed by progressive retry backoff (`1s → 3s → 6s`) on transient drops.
+
+- **🔋 1-Tap Unrestricted Battery**  
+  Gentle one-time prompt and Settings status indicator to grant Unrestricted background battery in a single tap so Android won't pause playback when the screen is off.
+
+- **🖼️ HD Video Thumbnail Cascade & Quick Share**  
+  Automatically upgrades video thumbnails (`maxresdefault` → `sddefault` → `hqdefault`) while keeping `800×800` square album covers untouched. Tap the album art in Now Playing to inspect HD cover artwork and share the track link in one tap.
 
 - **⚡ High-Performance UI & Zero-Lag Library Tabs**  
   Fluid `HorizontalPager` with pre-cached adjacent pages ensuring instant 60/120 FPS tab transitions and horizontal swipe gestures across Playlists, Liked Songs, and History.
@@ -138,7 +157,7 @@
 | Specification | Minimum | Recommended |
 |:---|:---:|:---:|
 | **Operating System** | Android 12 (API 31) | Android 13, 14, 15, 16+ |
-| **App Size** | ~25 MB | ~25 MB |
+| **App Size** | ~38 MB | ~38 MB |
 | **RAM** | 2 GB | 3 GB or more |
 | **Network** | Wi-Fi / Cellular (3G/4G/5G) | Stable connection |
 | **Permissions** | Internet, Media Notification | No contacts/camera needed |

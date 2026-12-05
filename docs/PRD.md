@@ -60,7 +60,9 @@ This document defines **what** Déngé is, **who** its target users are, and **w
 - **Profile & Customization**:
   - **Edit Profile Name**: Local display name dialog with zero Google login requirement.
   - **Theme Engine**: Dual Theme Engine (Brew & Bean Light, Warm Charcoal Dark, and System Default).
+  - **Lyrics Preferences**: Dedicated Lyrics card in Settings (*Auto-show Romaji* and *Auto-scroll Synced Lyrics*) synchronized with the Now Playing card toggles.
   - **Smart Sleep Timer**: Intuitive timer dialog with custom slider (5 to 120 minutes) and "End of track" completion mode.
+  - **Background Battery**: Live status check and 1-Tap Unrestricted battery permission request.
   - **Audio Quality**: High Quality Opus Audio Stream indicator.
   - **App Version**: Current release info.
 
@@ -72,6 +74,7 @@ This document defines **what** Déngé is, **who** its target users are, and **w
 1. User launches Déngé.
 2. The app is immediately ready to play music (no splash screen delays or login walls).
 3. The default profile name is safely initialized ("Music Lover"), customizable anytime in Settings.
+4. If Android battery optimization is still enabled, a gentle one-time prompt offers 1-tap Unrestricted Battery access.
 
 ### 3.2 Playback & Queue Management Flow
 1. User taps a track from Home, Library, or Search.
@@ -79,8 +82,15 @@ This document defines **what** Déngé is, **who** its target users are, and **w
    - **Play Next**: Inserts the track right after the current song.
    - **Add to Queue**: Appends the track to the end of the active queue.
 3. Media Foreground Service activates with lock screen controls and system notification support.
+4. Tracks are cached in a 150 MB rolling `SimpleCache` keyed by `audio_<videoId>_<quality>`, enabling offline playback of cached songs even after restarting the app.
 
-### 3.3 Share Track Flow
+### 3.3 Swipe Flip-Card Lyrics Flow
+1. On the Now Playing screen, user swipes horizontally on the artwork card to flip it 180° to the Lyrics sleeve.
+2. `LyricsClient` lazily queries **LRCLIB** with automatic cover/remix title sanitization and caches successful results in a 60-track RAM `LruCache` (never caching offline failures).
+3. Non-Latin scripts automatically display a **Romaji** sub-line when enabled, using **Kuromoji IPADIC** (auto-released from RAM after batch conversion) for Japanese, pure Kotlin Hangul liaison for Korean, and Android ICU transliteration for other scripts.
+4. User can toggle **Romaji** or **Sync** (useful for covers with different tempo), tap any synced line to seek, or swipe again to flip back to artwork.
+
+### 3.4 Share Track Flow
 1. On the Now Playing screen, user taps the album cover to open HD Preview.
 2. User taps **Share**.
 3. The official track link is copied to the clipboard with a confirmation toast, ready to paste into chat or social apps.

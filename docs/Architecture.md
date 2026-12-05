@@ -188,7 +188,19 @@ Compose UI ◀── StateFlow<SearchUiState> ◀── MusicRepository.search()
 
 ### ADR-008: APK Compression & Legacy Dex Packaging
 - **Decision**: Enable `packaging { dex { useLegacyPackaging = true } }` in `build.gradle.kts`.
-- **Rationale**: Compresses DEX bytecode inside the APK bundle, dropping app distribution size from ~115MB to ~24.7MB with zero runtime penalty.
+- **Rationale**: Compresses DEX bytecode inside the APK bundle, keeping app distribution size lean (~38MB including Kuromoji IPADIC dictionary) with zero runtime penalty.
+
+### ADR-009: Lazy LRCLIB Lyrics & Auto-Released Kuromoji Romanization
+- **Decision**: Fetch lyrics lazily on card flip via `LyricsClient` (LRCLIB + cover-title sanitizer + 60-entry RAM `LruCache` that skips caching failed offline lookups), and instantiate Kuromoji `Tokenizer` only for the duration of a Japanese song's batch conversion in `Romanizer.romanizeBatch()`.
+- **Rationale**: Avoids YouTube Music's auto-translated captions, preserves 0% background overhead when lyrics are closed, and prevents retaining the ~50–70MB IPADIC dictionary permanently in RAM.
+
+### ADR-010: Keyed ExoPlayer Disk Cache & Offline Fallback
+- **Decision**: Assign `customCacheKey("audio_${track.videoId}_${quality}")` on every `MediaItem` and fall back to local `SimpleCache` spans via `PlaybackCacheManager.isKeyCached()` when `getStreamUrl()` fails offline.
+- **Rationale**: Prevents rotating `googlevideo.com` URLs from invalidating cached audio chunks and allows cached tracks to play offline after cold-start.
+
+### ADR-011: HD Thumbnail Cascade with Smart Letterbox Framing
+- **Decision**: Resolve video thumbnails through `maxresdefault.jpg` → `sddefault.jpg` → `hqdefault.jpg` via `ThumbnailUtils.getThumbnailFallbackChain()`, applying `1.34x` center zoom only on 4:3 letterboxed fallbacks while keeping `googleusercontent.com` `800×800` album covers untouched.
+- **Rationale**: Upgrades video track previews from ~270px to crisp 720×720 HD without black bars or over-cropping.
 
 ---
 
