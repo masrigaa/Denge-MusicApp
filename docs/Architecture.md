@@ -57,43 +57,46 @@ AdsFreeMusic/
 │   │       │   │   ├── components/              # Reusable UI components
 │   │       │   │   │   ├── MiniPlayer.kt        # Persistent floating bottom player
 │   │       │   │   │   ├── TrackItem.kt         # Track list item, menu (⋮), queue actions
-│   │       │   │   │   ├── TrackArtwork.kt      # Rounded album artwork & fallback placeholder
+│   │       │   │   │   ├── TrackArtwork.kt      # Rounded album artwork & cascade HD loader
+│   │       │   │   │   ├── LyricsFlipCard.kt    # 3D-flippable artwork/lyrics card with Romaji & Sync
 │   │       │   │   │   ├── SleepTimerDialog.kt  # Custom sleep timer modal with slider & End of Track
 │   │       │   │   │   ├── GenreSelectionDialog.kt # Modal dialog for managing Home genres
 │   │       │   │   │   └── NameInputDialog.kt   # Dialog for updating listener profile name
 │   │       │   │   ├── navigation/              # NavHost, NavRoutes, BottomNavigationBar
 │   │       │   │   │   └── NavGraph.kt
 │   │       │   │   ├── screens/                 # Primary app screens
-│   │       │   │   │   ├── home/                # Home feed, genre shelves, quick play
+│   │       │   │   │   ├── onboarding/          # First-launch Brew & Bean onboarding
+│   │       │   │   │   ├── home/                # Home feed, genre shelves, battery prompt
 │   │       │   │   │   ├── library/             # Library, local playlists, history, liked songs
-│   │       │   │   │   ├── player/              # Full player, artwork preview, share, queue
+│   │       │   │   │   ├── player/              # Full player, flip-card lyrics, preview, queue
 │   │       │   │   │   ├── search/              # Instant debounced search
-│   │       │   │   │   └── settings/            # Genre preferences, EQ, theme, app info
+│   │       │   │   │   └── settings/            # Genres, EQ, lyrics defaults, battery, theme
 │   │       │   │   └── theme/                   # Brew & Bean color palette, Type, Shape
 │   │       │   │
 │   │       │   ├── domain/                      # ── Domain Layer (Pure Kotlin) ──
-│   │       │   │   ├── model/                   # Track, Playlist, Artist, Album, UserAccount
-│   │       │   │   ├── repository/              # MusicRepository, AuthRepository interfaces
-│   │       │   │   └── usecase/                 # SearchMusicUseCase, GetStreamUrlUseCase
+│   │       │   │   ├── model/                   # Track, Playlist, ThemeMode, LyricsModels, etc.
+│   │       │   │   └── repository/              # MusicRepository, AuthRepository, SettingsRepository
 │   │       │   │
 │   │       │   ├── data/                        # ── Data Layer ──
 │   │       │   │   ├── local/                   # Room Database, DAOs, Entities
-│   │       │   │   │   ├── db/MusicDatabase.kt
-│   │       │   │   │   ├── dao/                 # TrackDao, PlaylistDao, HistoryDao
+│   │       │   │   │   ├── db/AdsFreeDatabase.kt
+│   │       │   │   │   ├── dao/                 # TrackDao, PlaylistDao, HistoryDao, QueueDao, EqPresetDao
 │   │       │   │   │   └── entity/              # CachedTrackEntity, PlaybackHistoryEntity, etc.
-│   │       │   │   ├── remote/                  # Ktor Innertube API Client, parsers
-│   │       │   │   │   └── innertube/           # Request/response builders & deciphering
-│   │       │   │   └── repository/              # MusicRepositoryImpl, AuthRepositoryImpl
+│   │       │   │   ├── remote/                  # Ktor API Clients & Parsers
+│   │       │   │   │   ├── innertube/           # YouTube Music Innertube request/response builders
+│   │       │   │   │   └── lyrics/              # LyricsClient (LRCLIB + cover sanitizer + RAM LruCache)
+│   │       │   │   └── repository/              # MusicRepositoryImpl, AuthRepositoryImpl, SettingsRepositoryImpl
 │   │       │   │
 │   │       │   ├── player/                      # ── Playback Layer ──
 │   │       │   │   ├── PlaybackService.kt       # MediaSessionService Foreground Service
-│   │       │   │   ├── PlayerManager.kt         # Playback state manager, queue & ExoPlayer
+│   │       │   │   ├── PlayerManager.kt         # Playback state manager, queue, retry & ExoPlayer
+│   │       │   │   ├── PlaybackCacheManager.kt  # 150 MB SimpleCache LRU disk cache & offline check
 │   │       │   │   └── AudioEffectsManager.kt   # Android audio equalizer controls
 │   │       │   │
 │   │       │   ├── di/                          # ── Dependency Injection ──
 │   │       │   │   └── Modules.kt               # Koin modules (app, net, db, player, vm)
 │   │       │   │
-│   │       │   └── util/                        # Utility helpers, AccountPicker, Constants
+│   │       │   └── util/                        # ThumbnailUtils, Romanizer, BatteryOptimizationHelper, ScrollUtils
 │   │       │
 │   │       ├── res/                             # Drawable icons, launcher icons, strings
 │   │       └── AndroidManifest.xml              # Audio permissions, mediaPlayback foreground service
@@ -129,15 +132,14 @@ AdsFreeMusic/
                                                                           ▼
 ┌──────────────────┐      ┌───────────────┐      ┌────────────────────────┴────────┐
 │ Notification &   │◀─────│PlaybackService│◀─────│ MusicRepository.getStreamUrl()  │
-│ Hyper Island     │      │ (Foreground)  │      │ (Resolve direct Opus audio url) │
+│ Hyper Island     │      │ (Foreground)  │      │ or PlaybackCacheManager offline │
 └──────────────────┘      └───────────────┘      └─────────────────────────────────┘
 ```
 
 1. The user taps a track in the UI (or triggers "Play Next" / "Add to Queue").
-2. `PlayerManager` receives the request and resolves the stream URL via `MusicRepository`.
-3. `InnertubeClient` extracts the clean direct Opus playback stream without ad segments.
-4. `PlaybackService` launches or updates the Foreground Service with an active MediaSession.
-5. The Android System and dynamic status bars receive media metadata and expose controls on the lock screen and notification shade.
+2. `PlayerManager` resolves the stream URL via `MusicRepository` (`InnertubeClient`), or falls back to local disk chunks via `PlaybackCacheManager.isKeyCached("audio_<videoId>_<quality>")` when offline.
+3. ExoPlayer plays and writes audio chunks into the 150 MB `SimpleCache` keyed by `customCacheKey`, with progressive retry backoff (`1s → 3s → 6s`) on transient network drops.
+4. `PlaybackService` launches or updates the Foreground Service with an active MediaSession and lock screen / status bar controls.
 
 ### 4.2 Search Flow
 
@@ -154,6 +156,26 @@ Compose UI ◀── StateFlow<SearchUiState> ◀── MusicRepository.search()
 2. Users can change their name anytime via **Settings ⚙️ -> Edit Profile Name**.
 3. The display name immediately reflects across the Home greeting ("Good morning, [Name] ☕").
 4. No account credentials, passwords, or emails are ever requested.
+
+### 4.4 Lyrics & Romaji Flow (Lazy Flip-Card)
+
+```
+Swipe Artwork ──▶ PlayerViewModel.loadLyricsForCurrentTrack()
+                         │
+                         ▼
+                  LyricsClient.getLyrics()
+         ┌───────────────┴───────────────┐
+         ▼                               ▼
+   RAM LruCache (60)              LRCLIB (/get → /search)
+   (Hit: 0ms return)              (Sanitizes Cover/Live tags)
+                                         │
+                                         ▼
+                              Romanizer.romanizeBatch()
+                     (Kuromoji auto-release / Hangul / ICU)
+                                         │
+                                         ▼
+                            LyricsFlipCard (Centered Sync)
+```
 
 ---
 

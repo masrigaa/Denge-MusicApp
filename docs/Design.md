@@ -12,8 +12,11 @@ This document defines the **visual design system** and **screen-level UI/UX flow
 
 ```mermaid
 graph TD
-    A[App Launch] --> B[Home Screen]
+    A[App Launch] -->|First launch| OB[Onboarding Screen]
+    OB --> B[Home Screen]
+    A -->|Returning user| B
 
+    B -->|1st launch if optimized| BP[1-Tap Battery Prompt]
     B --> D[Search Screen]
     B --> E[Library Screen]
     B --> F[Settings Screen]
@@ -25,6 +28,8 @@ graph TD
     E -->|Create playlist| K[New Playlist Dialog]
     F -->|Edit Name| P[Edit Name Dialog]
     F -->|Equalizer| N[EQ Preset Dialog]
+    F -->|Theme / Timer| TD[Theme / Sleep Timer Dialog]
+    F -->|Lyrics / Battery| LB[Romaji & Sync Toggles / 1-Tap Battery]
 
     subgraph Bottom Nav
         B[Home]
@@ -38,18 +43,22 @@ graph TD
     end
 
     O -->|Tap expand| G[Full Player Screen]
+    G -->|Tap Artwork| HD[HD Artwork Preview & Share]
+    G -->|Swipe Artwork| LY[Lyrics Flip-Card & Romaji]
+    G -->|Timer Icon| ST[Sleep Timer Dialog]
     G -->|Up Next| L[Queue / Radio Tracks]
 ```
 
 ### 1.2 Screen Inventory
 
-| Screen             | Route            | Bottom Nav Item | Description                              |
-|--------------------|------------------|-----------------|------------------------------------------|
-| Home               | `/home`          | Home 🏠         | Personalized greeting, recently played, 5 genre shelves |
-| Search             | `/search`        | Search 🔍       | Instant debounced search with playback & queue options |
-| Library            | `/library`       | Library 📚      | Custom playlists, Liked Songs, Listening history |
-| Settings           | `/settings`      | Settings ⚙️     | User profile, audio equalizer, theme & app info |
-| Full Player        | `/player`        | — (overlay)     | HD album art, scrub slider, controls, Up Next radio |
+| Screen             | Route            | Bottom Nav Item | Description                                                  |
+|--------------------|------------------|-----------------|--------------------------------------------------------------|
+| Onboarding         | `/onboarding`    | — (first launch)| Brew & Bean welcome flow & initial genre selection           |
+| Home               | `/home`          | Home 🏠         | Personalized greeting, recently played, genre shelves, 1-tap battery prompt |
+| Search             | `/search`        | Search 🔍       | Instant debounced search with playback & queue options       |
+| Library            | `/library`       | Library 📚      | HorizontalPager: Playlists, Liked Songs, Listening history   |
+| Settings           | `/settings`      | Settings ⚙️     | Profile, EQ, Lyrics defaults, Sleep Timer, Battery, Theme    |
+| Full Player        | `/player`        | — (overlay)     | HD artwork, swipe flip-card Lyrics & Romaji, scrub slider, Sleep Timer, Queue |
 
 ---
 
