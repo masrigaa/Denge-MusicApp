@@ -13,6 +13,9 @@
     <!-- Post notifications (API 33+) -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
+    <!-- Request unrestricted background battery for uninterrupted playback -->
+    <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
+
     <application
         android:name="com.asla.denge.AdsFreeApp"
         android:allowBackup="true"

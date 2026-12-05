@@ -34,6 +34,13 @@ class SettingsRepositoryImpl(
     private val initialTheme = prefs.getString(KEY_THEME_MODE, ThemeMode.SYSTEM.id)
     private val _themeMode = MutableStateFlow(ThemeMode.fromId(initialTheme))
 
+    private val _autoShowRomanization = MutableStateFlow(
+        prefs.getBoolean(KEY_AUTO_SHOW_ROMANIZATION, true)
+    )
+    private val _autoSyncLyrics = MutableStateFlow(
+        prefs.getBoolean(KEY_AUTO_SYNC_LYRICS, true)
+    )
+
     init {
         CoroutineScope(Dispatchers.IO).launch {
             context.settingsDataStore.data
@@ -72,9 +79,38 @@ class SettingsRepositoryImpl(
         return _themeMode.value
     }
 
+    override fun getAutoShowRomanization(): Flow<Boolean> = _autoShowRomanization.asStateFlow()
+
+    override suspend fun setAutoShowRomanization(enabled: Boolean) {
+        _autoShowRomanization.value = enabled
+        prefs.edit().putBoolean(KEY_AUTO_SHOW_ROMANIZATION, enabled).apply()
+    }
+
+    override fun getAutoShowRomanizationSync(): Boolean = _autoShowRomanization.value
+
+    override fun getAutoSyncLyrics(): Flow<Boolean> = _autoSyncLyrics.asStateFlow()
+
+    override suspend fun setAutoSyncLyrics(enabled: Boolean) {
+        _autoSyncLyrics.value = enabled
+        prefs.edit().putBoolean(KEY_AUTO_SYNC_LYRICS, enabled).apply()
+    }
+
+    override fun getAutoSyncLyricsSync(): Boolean = _autoSyncLyrics.value
+
+    override fun isBatteryPromptDismissed(): Boolean {
+        return prefs.getBoolean(KEY_BATTERY_PROMPT_DISMISSED, false)
+    }
+
+    override fun setBatteryPromptDismissed(dismissed: Boolean) {
+        prefs.edit().putBoolean(KEY_BATTERY_PROMPT_DISMISSED, dismissed).apply()
+    }
+
     companion object {
         private const val KEY_AUDIO_QUALITY = "audio_quality"
         private const val KEY_THEME_MODE = "theme_mode"
+        private const val KEY_AUTO_SHOW_ROMANIZATION = "auto_show_romanization"
+        private const val KEY_AUTO_SYNC_LYRICS = "auto_sync_lyrics"
+        private const val KEY_BATTERY_PROMPT_DISMISSED = "battery_prompt_dismissed"
         val THEME_MODE_PREF_KEY = stringPreferencesKey("theme_mode")
     }
 }

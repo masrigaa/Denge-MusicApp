@@ -201,4 +201,4 @@ Compose UI ◀── StateFlow<SearchUiState> ◀── MusicRepository.search()
 
 ---
 
-*Last updated: November 2026 • Architecture Specification Version 2.1.8*
+*Last updated: December 2026 • Architecture Specification Version 2.2.5*

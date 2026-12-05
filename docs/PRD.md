@@ -94,4 +94,4 @@ This document defines **what** Déngé is, **who** its target users are, and **w
 
 ---
 
-*Last updated: November 2026 • Product Specification Version 2.1.8*
+*Last updated: December 2026 • Product Specification Version 2.2.5*

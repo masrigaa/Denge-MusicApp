@@ -14,8 +14,8 @@ android {
         applicationId = "com.asla.denge"
         minSdk = 31
         targetSdk = 36
-        versionCode = 226
-        versionName = "2.1.8"
+        versionCode = 232
+        versionName = "2.2.5"
 
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
@@ -52,6 +52,9 @@ android {
     packaging {
         dex {
             useLegacyPackaging = true
+        }
+        resources {
+            excludes += listOf("META-INF/CONTRIBUTORS.md", "META-INF/LICENSE.md")
         }
     }
 
@@ -121,6 +124,9 @@ dependencies {
     // ── Image Loading (Coil) ──
     implementation("io.coil-kt.coil3:coil-compose:3.0.4")
     implementation("io.coil-kt.coil3:coil-network-okhttp:3.0.4")
+
+    // ── Japanese Morphological Tokenizer (accurate Kanji -> Romaji) ──
+    implementation("com.atilika.kuromoji:kuromoji-ipadic:0.9.0")
 
     // ── Testing ──
     testImplementation("junit:junit:4.13.2")

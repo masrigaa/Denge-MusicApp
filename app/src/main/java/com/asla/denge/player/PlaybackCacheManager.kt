@@ -56,6 +56,15 @@ class PlaybackCacheManager(private val context: Context) {
         return simpleCache
     }
 
+    fun isKeyCached(cacheKey: String): Boolean {
+        return try {
+            val cache = getCache() ?: return false
+            cache.getCachedSpans(cacheKey).isNotEmpty()
+        } catch (_: Exception) {
+            false
+        }
+    }
+
     fun createCacheDataSourceFactory(upstreamFactory: DataSource.Factory): DataSource.Factory {
         val cache = getCache() ?: return upstreamFactory
         return CacheDataSource.Factory()

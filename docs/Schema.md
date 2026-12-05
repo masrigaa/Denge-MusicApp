@@ -287,4 +287,4 @@ erDiagram
 
 ---
 
-*Last updated: November 2026 • Database Schema Specification Version 2.1.8*
+*Last updated: December 2026 • Database Schema Specification Version 2.2.5*

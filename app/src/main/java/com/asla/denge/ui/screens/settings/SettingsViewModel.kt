@@ -61,9 +61,35 @@ class SettingsViewModel(
             initialValue = settingsRepository.getThemeModeSync()
         )
 
+    val autoShowRomanization: StateFlow<Boolean> = settingsRepository.getAutoShowRomanization()
+        .stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5000),
+            initialValue = settingsRepository.getAutoShowRomanizationSync()
+        )
+
+    val autoSyncLyrics: StateFlow<Boolean> = settingsRepository.getAutoSyncLyrics()
+        .stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5000),
+            initialValue = settingsRepository.getAutoSyncLyricsSync()
+        )
+
     fun setThemeMode(mode: com.asla.denge.domain.model.ThemeMode) {
         viewModelScope.launch {
             settingsRepository.setThemeMode(mode)
+        }
+    }
+
+    fun setAutoShowRomanization(enabled: Boolean) {
+        viewModelScope.launch {
+            settingsRepository.setAutoShowRomanization(enabled)
+        }
+    }
+
+    fun setAutoSyncLyrics(enabled: Boolean) {
+        viewModelScope.launch {
+            settingsRepository.setAutoSyncLyrics(enabled)
         }
     }
 

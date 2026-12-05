@@ -33,9 +33,11 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -45,12 +47,17 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.asla.denge.R
 import com.asla.denge.ui.components.GenreSelectionDialog
+import com.asla.denge.util.BatteryOptimizationHelper
 import org.koin.androidx.compose.koinViewModel
 
 @Composable
@@ -66,6 +73,23 @@ fun SettingsScreen(
     val sleepTimerRemaining by viewModel.sleepTimerRemainingSeconds.collectAsState()
     val activeSleepTimerOption by viewModel.activeSleepTimerOption.collectAsState()
     val themeMode by viewModel.themeMode.collectAsState()
+    val autoShowRomanization by viewModel.autoShowRomanization.collectAsState()
+    val autoSyncLyrics by viewModel.autoSyncLyrics.collectAsState()
+
+    val context = LocalContext.current
+    val lifecycleOwner = LocalLifecycleOwner.current
+    var isUnrestrictedBattery by remember {
+        mutableStateOf(BatteryOptimizationHelper.isIgnoringBatteryOptimizations(context))
+    }
+    DisposableEffect(lifecycleOwner) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_RESUME) {
+                isUnrestrictedBattery = BatteryOptimizationHelper.isIgnoringBatteryOptimizations(context)
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+    }
 
     var showEqDialog by remember { mutableStateOf(false) }
     var showEditNameDialog by remember { mutableStateOf(false) }
@@ -300,6 +324,39 @@ fun SettingsScreen(
 
             Spacer(modifier = Modifier.height(18.dp))
 
+            // 1b. Lyrics Settings
+            Text(
+                text = "LYRICS",
+                style = MaterialTheme.typography.labelMedium,
+                fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.padding(start = 4.dp, bottom = 6.dp),
+            )
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(16.dp))
+                    .background(MaterialTheme.colorScheme.surface)
+                    .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(16.dp))
+                    .padding(horizontal = 16.dp, vertical = 4.dp),
+            ) {
+                Column {
+                    SettingsSwitchRow(
+                        title = "Auto-show Romaji",
+                        checked = autoShowRomanization,
+                        onCheckedChange = { viewModel.setAutoShowRomanization(it) },
+                    )
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                    SettingsSwitchRow(
+                        title = "Auto-scroll Synced Lyrics",
+                        checked = autoSyncLyrics,
+                        onCheckedChange = { viewModel.setAutoSyncLyrics(it) },
+                    )
+                }
+            }
+
+            Spacer(modifier = Modifier.height(18.dp))
+
             // 2. Playback & Storage
             Text(
                 text = "PLAYBACK & STORAGE",
@@ -373,6 +430,17 @@ fun SettingsScreen(
                         isInteractive = true,
                     )
 
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                    SettingsRow(
+                        title = "Background Battery",
+                        value = if (isUnrestrictedBattery) "Unrestricted ✓" else "Optimized • Tap to allow",
+                        onClick = {
+                            if (!isUnrestrictedBattery) {
+                                BatteryOptimizationHelper.requestIgnoreBatteryOptimizations(context)
+                            }
+                        },
+                        isInteractive = !isUnrestrictedBattery,
+                    )
                     HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                     SettingsRow(
                         title = "Hardware Audio Offload",
@@ -690,6 +758,33 @@ private fun SettingsRow(
                 )
             }
         }
+    }
+}
+
+@Composable
+private fun SettingsSwitchRow(
+    title: String,
+    checked: Boolean,
+    onCheckedChange: (Boolean) -> Unit,
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable { onCheckedChange(!checked) }
+            .padding(vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.SpaceBetween,
+    ) {
+        Text(
+            text = title,
+            style = MaterialTheme.typography.bodyLarge,
+            color = MaterialTheme.colorScheme.onSurface,
+            modifier = Modifier.weight(1f),
+        )
+        Switch(
+            checked = checked,
+            onCheckedChange = onCheckedChange,
+        )
     }
 }
 

@@ -197,6 +197,7 @@ class PlayerManager(
                     }
                     Player.STATE_READY -> {
                         errorRetryCount = 0
+                        errorRetryCount = 0
                         val duration = exoPlayer.duration.coerceAtLeast(0L)
                         val pos = exoPlayer.currentPosition.coerceAtLeast(0L)
                         _playerState.update {
@@ -263,11 +264,16 @@ class PlayerManager(
                 }
 
                 if (currentTrack != null && errorRetryCount < 3) {
+                    val backoffMs = when (errorRetryCount) {
+                        0 -> 1_000L
+                        1 -> 3_000L
+                        else -> 6_000L
+                    }
                     errorRetryCount++
                     preloadedUrls.remove(currentTrack.videoId)
                     scope.launch {
                         _playerState.update { it.copy(isBuffering = true) }
-                        delay(1000L)
+                        delay(backoffMs)
                         try {
                             loadAndPlay(currentTrack, startPositionMs = resumePos)
                         } catch (_: Exception) {
@@ -382,12 +388,19 @@ class PlayerManager(
                 val artUrl = toHdThumbnailUrl(track.thumbnailUrl, track.videoId)
                     ?: getFallbackThumbnailUrl(track.videoId)
 
+                val quality = settingsRepository.getAudioQualitySync().id
+                val cacheKey = "audio_${track.videoId}_${quality}"
                 val preloaded = preloadedUrls.remove(track.videoId)
                 val (streamUrl, artBytes) = coroutineScope {
                     val streamDeferred = async(Dispatchers.IO) {
-                        preloaded ?: run {
-                            val quality = settingsRepository.getAudioQualitySync().id
-                            musicRepository.getStreamUrl(track.videoId, quality)
+                        try {
+                            preloaded ?: musicRepository.getStreamUrl(track.videoId, quality)
+                        } catch (e: Exception) {
+                            if (playbackCacheManager.isKeyCached(cacheKey)) {
+                                "https://cache.denge.local/$cacheKey"
+                            } else {
+                                throw e
+                            }
                         }
                     }
                     val artDeferred = async(Dispatchers.IO) {
@@ -412,6 +425,7 @@ class PlayerManager(
                 val mediaItem = MediaItem.Builder()
                     .setUri(streamUrl)
                     .setMediaId(track.videoId)
+                    .setCustomCacheKey(cacheKey)
                     .setMediaMetadata(mediaMetadata)
                     .build()
 

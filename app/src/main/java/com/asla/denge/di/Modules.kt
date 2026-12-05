@@ -2,6 +2,7 @@ package com.asla.denge.di
 
 import com.asla.denge.data.local.db.AdsFreeDatabase
 import com.asla.denge.data.remote.innertube.InnertubeClient
+import com.asla.denge.data.remote.lyrics.LyricsClient
 import com.asla.denge.data.repository.AuthRepositoryImpl
 import com.asla.denge.data.repository.GenreRepositoryImpl
 import com.asla.denge.data.repository.MusicRepositoryImpl
@@ -54,6 +55,7 @@ val networkModule = module {
         }
     }
     single { InnertubeClient(httpClient = get(), json = get()) }
+    single { LyricsClient(httpClient = get(), json = get()) }
 }
 
 /**
@@ -108,7 +110,7 @@ val playerModule = module {
     }
     single(createdAtStart = true) { AudioEffectsManager(playerManager = get(), eqPresetDao = get()) }
 
-    viewModel { PlayerViewModel(playerManager = get(), musicRepository = get()) }
+    viewModel { PlayerViewModel(playerManager = get(), musicRepository = get(), lyricsClient = get(), settingsRepository = get()) }
     viewModel { HomeViewModel(musicRepository = get(), playerManager = get(), authRepository = get(), genreRepository = get()) }
     viewModel { SearchViewModel(musicRepository = get(), playerManager = get(), searchHistoryDao = get()) }
     viewModel { LibraryViewModel(musicRepository = get(), playerManager = get()) }

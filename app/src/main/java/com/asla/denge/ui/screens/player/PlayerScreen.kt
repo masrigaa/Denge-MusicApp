@@ -72,6 +72,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.ui.window.Dialog
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
@@ -133,8 +134,18 @@ fun PlayerScreen(
 
     val sleepTimerRemaining by viewModel.sleepTimerRemainingSeconds.collectAsState()
     val activeSleepTimerOption by viewModel.activeSleepTimerOption.collectAsState()
+    val lyricsState by viewModel.lyricsState.collectAsState()
+    val showRomanization by viewModel.showRomanization.collectAsState()
+    val autoSyncLyrics by viewModel.autoSyncLyrics.collectAsState()
 
+    var isLyricsFlipped by remember { mutableStateOf(false) }
     var showHdPreview by remember { mutableStateOf(false) }
+
+    LaunchedEffect(track.videoId, isLyricsFlipped) {
+        if (isLyricsFlipped) {
+            viewModel.loadLyricsForCurrentTrack()
+        }
+    }
     var showPlaylistDialog by remember { mutableStateOf(false) }
     var showSleepTimerDialog by remember { mutableStateOf(false) }
     var newPlaylistName by remember { mutableStateOf("") }
@@ -446,20 +457,23 @@ fun PlayerScreen(
 
                 Spacer(modifier = Modifier.height(12.dp))
 
-                // 2. Large Album Art with HD Preview on Click
-                TrackArtwork(
-                    title = track.title,
-                    thumbnailUrl = track.thumbnailUrl,
-                    videoId = track.videoId,
+                // 2. Large Album Art (Tap for HD Preview, Swipe Left/Right to Flip to Lyrics)
+                com.asla.denge.ui.components.LyricsFlipCard(
+                    track = track,
+                    isFlipped = isLyricsFlipped,
+                    onFlipToggle = { isLyricsFlipped = !isLyricsFlipped },
+                    onArtworkTap = { showHdPreview = true },
+                    lyricsState = lyricsState,
+                    currentPositionMsFlow = viewModel.currentPositionMs,
+                    showRomanization = showRomanization,
+                    autoSyncLyrics = autoSyncLyrics,
+                    onToggleRomanization = { viewModel.toggleRomanization() },
+                    onToggleAutoSync = { viewModel.toggleAutoSyncLyrics() },
+                    onSeekTo = { posMs -> viewModel.seekTo(posMs) },
                     modifier = Modifier
                         .fillMaxWidth()
                         .aspectRatio(1f)
-                        .padding(horizontal = 8.dp)
-                        .clip(RoundedCornerShape(26.dp))
-                        .clickable { showHdPreview = true },
-                    shape = RoundedCornerShape(26.dp),
-                    iconSize = 96.dp,
-                    showBorder = true,
+                        .padding(horizontal = 8.dp),
                 )
 
                 Spacer(modifier = Modifier.height(24.dp))

@@ -31,22 +31,31 @@ import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.MusicNote
 import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.asla.denge.domain.repository.SettingsRepository
 import com.asla.denge.ui.components.TrackItem
+import com.asla.denge.util.BatteryOptimizationHelper
 import org.koin.androidx.compose.koinViewModel
+import org.koin.compose.koinInject
 import java.util.Calendar
 
 import androidx.compose.animation.core.LinearEasing
@@ -61,12 +70,70 @@ import androidx.compose.ui.unit.sp
 fun HomeScreen(
     modifier: Modifier = Modifier,
     viewModel: HomeViewModel = koinViewModel(),
+    settingsRepository: SettingsRepository = koinInject(),
 ) {
     val uiState by viewModel.uiState.collectAsState()
     val history by viewModel.recentHistory.collectAsState()
     val mostPlayed by viewModel.mostPlayedTracks.collectAsState()
     val recommendedFromLiked by viewModel.recommendedFromLiked.collectAsState()
     val userName by viewModel.userName.collectAsState()
+    val context = LocalContext.current
+
+    var showBatteryPrompt by remember {
+        mutableStateOf(
+            !BatteryOptimizationHelper.isIgnoringBatteryOptimizations(context) &&
+                !settingsRepository.isBatteryPromptDismissed()
+        )
+    }
+
+    if (showBatteryPrompt) {
+        AlertDialog(
+            onDismissRequest = {
+                settingsRepository.setBatteryPromptDismissed(true)
+                showBatteryPrompt = false
+            },
+            title = {
+                Text(
+                    text = "Uninterrupted Playback",
+                    style = MaterialTheme.typography.titleLarge,
+                    color = MaterialTheme.colorScheme.onSurface,
+                )
+            },
+            text = {
+                Text(
+                    text = "Allow unrestricted background battery so Android won't pause music when your screen is off. You can also change this anytime in Settings.",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            },
+            confirmButton = {
+                Button(
+                    onClick = {
+                        settingsRepository.setBatteryPromptDismissed(true)
+                        showBatteryPrompt = false
+                        BatteryOptimizationHelper.requestIgnoreBatteryOptimizations(context)
+                    },
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = MaterialTheme.colorScheme.primary,
+                        contentColor = MaterialTheme.colorScheme.onPrimary,
+                    ),
+                ) {
+                    Text("Allow (1-Tap)")
+                }
+            },
+            dismissButton = {
+                TextButton(
+                    onClick = {
+                        settingsRepository.setBatteryPromptDismissed(true)
+                        showBatteryPrompt = false
+                    },
+                ) {
+                    Text("Later", color = MaterialTheme.colorScheme.primary)
+                }
+            },
+            containerColor = MaterialTheme.colorScheme.surface,
+        )
+    }
 
     LaunchedEffect(Unit) {
         viewModel.loadUserProfile()
