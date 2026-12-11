@@ -62,15 +62,15 @@ AdsFreeMusic/
 │   │       │   │   │   ├── SleepTimerDialog.kt  # Custom sleep timer modal with slider & End of Track
 │   │       │   │   │   ├── GenreSelectionDialog.kt # Modal dialog for managing Home genres
 │   │       │   │   │   └── NameInputDialog.kt   # Dialog for updating listener profile name
-│   │       │   │   ├── navigation/              # NavHost, NavRoutes, BottomNavigationBar
-│   │       │   │   │   └── NavGraph.kt
+│   │       │   │   ├── navigation/              # NavHost, LocalMiniPlayerHeight, BottomNavigationBar
+│   │       │   │   │   └── Navigation.kt
 │   │       │   │   ├── screens/                 # Primary app screens
 │   │       │   │   │   ├── onboarding/          # First-launch Brew & Bean onboarding
-│   │       │   │   │   ├── home/                # Home feed, genre shelves, battery prompt
-│   │       │   │   │   ├── library/             # Library, local playlists, history, liked songs
-│   │       │   │   │   ├── player/              # Full player, flip-card lyrics, preview, queue
+│   │       │   │   │   ├── home/                # 2×2 Quick Picks, Top Plays, horizontal genre carousels
+│   │       │   │   │   ├── library/             # Library pager, full-width Playlist ModalBottomSheet
+│   │       │   │   │   ├── player/              # Full player, flip-card lyrics, continuous-drag queue
 │   │       │   │   │   ├── search/              # Instant debounced search
-│   │       │   │   │   └── settings/            # Genres, EQ, lyrics defaults, battery, theme
+│   │       │   │   │   └── settings/            # 4-card settings with vector icons & subtitles
 │   │       │   │   └── theme/                   # Brew & Bean color palette, Type, Shape
 │   │       │   │
 │   │       │   ├── domain/                      # ── Domain Layer (Pure Kotlin) ──

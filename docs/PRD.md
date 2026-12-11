@@ -31,20 +31,20 @@ This document defines **what** Déngé is, **who** its target users are, and **w
 
 ### 2.1 Home Screen
 - **Personalized Greeting**: Dynamic time-of-day greeting with customizable user profile (e.g., "Hello, Asla ☕").
+- **Recently Played (2×2 Quick Picks)**: Balanced 2-column grid of up to 4 most recent tracks for instant resumption.
 - **Your Top Plays**: Prominently highlights your top 2 most frequently played tracks with a real-time play counter (*"Played X times this month"*), automatically resetting on the 1st of every month.
-- **Recently Played**: Horizontal carousel of recently played tracks for instant resumption.
-- **Curated Genres**: Customizable genre shelves on Home that users can adjust anytime via Settings.
+- **Because You Like & Curated Genre Carousels**: Personalized recommendations followed by swipeable horizontal `LazyRow` genre carousels customizable anytime via Settings.
 
 ### 2.2 Now Playing Screen
 - **HD Album Art & Preview**: Crisp album artwork with an interactive HD preview dialog on tap.
 - **Quick Share**: One-tap share button inside the artwork preview that instantly copies the official track link to the clipboard.
 - **Playback Controls**: Play, Pause, Next, Previous, Shuffle, Repeat (Off, All, One), and an accurate scrub slider.
-- **Up Next & Radio Queue**: Full queue management with drag-to-reorder, virtualized lazy rendering for unlimited queue depth (>36 tracks), and automated radio recommendations based on current listening.
+- **Up Next & Radio Queue**: Full queue management with continuous multi-row drag-to-reorder (`≡`), swipe-to-dismiss without auto-scroll jumps, virtualized lazy rendering for unlimited queue depth (>36 tracks), and automated radio recommendations.
 
 ### 2.3 Library Screen
 - **High-Performance Horizontal Pager**: Fluid tab switching across Playlists, Liked Songs, and History with pre-cached adjacent pages for 60/120 FPS transitions and horizontal swipe gestures.
 - **Liked Songs**: One-tap local bookmarking with the heart (♥) button.
-- **Custom Playlists**: Create, name, edit, and delete local playlists seamlessly.
+- **Custom Playlists**: Create, name, and delete local playlists, inspect tracks in a full-width `ModalBottomSheet`, and remove individual tracks (`✕`) or toggle-remove from Now Playing.
 - **Listening History**: Chronological playback history log with reactive updates.
 - **Fluid Scroll-to-Top**: Smooth single-flight physics scroll directly to the top.
 

@@ -54,11 +54,11 @@ graph TD
 | Screen             | Route            | Bottom Nav Item | Description                                                  |
 |--------------------|------------------|-----------------|--------------------------------------------------------------|
 | Onboarding         | `/onboarding`    | — (first launch)| Brew & Bean welcome flow & initial genre selection           |
-| Home               | `/home`          | Home 🏠         | Personalized greeting, recently played, genre shelves, 1-tap battery prompt |
+| Home               | `/home`          | Home 🏠         | Personalized greeting, 2×2 Recently Played Quick Picks, Top Plays, Because You Like & horizontal genre carousels |
 | Search             | `/search`        | Search 🔍       | Instant debounced search with playback & queue options       |
-| Library            | `/library`       | Library 📚      | HorizontalPager: Playlists, Liked Songs, Listening history   |
-| Settings           | `/settings`      | Settings ⚙️     | Profile, EQ, Lyrics defaults, Sleep Timer, Battery, Theme    |
-| Full Player        | `/player`        | — (overlay)     | HD artwork, swipe flip-card Lyrics & Romaji, scrub slider, Sleep Timer, Queue |
+| Library            | `/library`       | Library 📚      | HorizontalPager: Playlists (`ModalBottomSheet` detail), Liked Songs, History (MiniPlayer-aware FABs) |
+| Settings           | `/settings`      | Settings ⚙️     | 4 organized cards with vector icons: Music & Audio, Lyrics & Romaji, Playback & Storage, Appearance & About |
+| Full Player        | `/player`        | — (overlay)     | HD artwork, swipe flip-card Lyrics (with vertical fade & swipe hint), Sleep Timer, continuous-drag Queue |
 
 ---
 
