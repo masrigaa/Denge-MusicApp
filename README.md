@@ -103,8 +103,9 @@
 - **☕ Dual Theme Engine (Brew & Bean & Warm Charcoal)**  
   Seamlessly switch between **Light (Brew & Bean)** warm latte aesthetic and **Dark (Warm Charcoal)** deep roasted ambiance with automatic system theme synchronization.
 
-- **⏱️ Smart Sleep Timer & Interactive Queue**  
-  - **Fluid Queue Management**: Drag handle (`≡`) to reorder upcoming tracks and swipe-to-dismiss to quickly remove tracks from the queue.
+- **⏱️ Smart Sleep Timer, Playlists & Interactive Queue**  
+  - **Continuous Queue Reordering**: Hold the drag handle (`≡`) to glide tracks smoothly across multiple positions in one continuous drag, and swipe-to-dismiss without losing your scroll position.
+  - **Full Playlist Control**: Add or toggle-remove tracks directly from Now Playing, or manage tracks inside a spacious full-width Playlist bottom sheet in Library.
   - **Granular Sleep Timer**: Set custom duration from 5 to 120 minutes with a single slider, or toggle **"End of track"** mode to finish your current song before pausing.
 
 - **🔒 Zero-Backend & Complete Privacy**  
@@ -127,8 +128,8 @@
 - **🖼️ HD Video Thumbnail Cascade & Quick Share**  
   Automatically upgrades video thumbnails (`maxresdefault` → `sddefault` → `hqdefault`) while keeping `800×800` square album covers untouched. Tap the album art in Now Playing to inspect HD cover artwork and share the track link in one tap.
 
-- **⚡ High-Performance UI & Zero-Lag Library Tabs**  
-  Fluid `HorizontalPager` with pre-cached adjacent pages ensuring instant 60/120 FPS tab transitions and horizontal swipe gestures across Playlists, Liked Songs, and History.
+- **🏠 Redesigned Home Feed & Floating MiniPlayer**  
+  Features a 2×2 **Recently Played** Quick Picks grid at the top, followed by **Your Top Plays**, **Because You Like**, and swipeable **Horizontal Genre Carousels**, all paired with a transparent floating **MiniPlayer** that dynamically lifts FABs and list spacing.
 
 - **🚀 Continuous Single-Flight Scroll-to-Top**  
   Native frame-driven physics scrolling that glides smoothly from deep lists directly to the top without mid-flight stutters or abrupt jumps.
@@ -188,6 +189,6 @@ Explore technical architecture, design guidelines, and contribution rules in the
 ---
 
 <p align="center">
-  Crafted with ☕ by <b>Asla</b> &nbsp;•&nbsp; <i>Version 2.2.5 &nbsp;•&nbsp; Last Updated: December 2026</i>
+  Crafted with ☕ by <b>Asla</b> &nbsp;•&nbsp; <i>Version 2.3.1 &nbsp;•&nbsp; Last Updated: December 2026</i>
 </p>
 

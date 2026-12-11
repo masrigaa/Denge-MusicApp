@@ -55,7 +55,7 @@ class HomeViewModel(
     val userName: StateFlow<String> = _userName.asStateFlow()
 
     val recentHistory: StateFlow<List<Track>> = musicRepository.getPlaybackHistory()
-        .map { it.take(3) }
+        .map { it.take(4) }
         .stateIn(
             scope = viewModelScope,
             started = SharingStarted.WhileSubscribed(5000),

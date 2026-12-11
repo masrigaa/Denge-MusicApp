@@ -40,6 +40,9 @@ class SettingsRepositoryImpl(
     private val _autoSyncLyrics = MutableStateFlow(
         prefs.getBoolean(KEY_AUTO_SYNC_LYRICS, true)
     )
+    private val _hasSeenLyricsHint = MutableStateFlow(
+        prefs.getBoolean(KEY_HAS_SEEN_LYRICS_HINT, false)
+    )
 
     init {
         CoroutineScope(Dispatchers.IO).launch {
@@ -105,12 +108,22 @@ class SettingsRepositoryImpl(
         prefs.edit().putBoolean(KEY_BATTERY_PROMPT_DISMISSED, dismissed).apply()
     }
 
+    override fun getHasSeenLyricsHint(): Flow<Boolean> = _hasSeenLyricsHint.asStateFlow()
+
+    override fun getHasSeenLyricsHintSync(): Boolean = _hasSeenLyricsHint.value
+
+    override fun setLyricsHintSeen(seen: Boolean) {
+        _hasSeenLyricsHint.value = seen
+        prefs.edit().putBoolean(KEY_HAS_SEEN_LYRICS_HINT, seen).apply()
+    }
+
     companion object {
         private const val KEY_AUDIO_QUALITY = "audio_quality"
         private const val KEY_THEME_MODE = "theme_mode"
         private const val KEY_AUTO_SHOW_ROMANIZATION = "auto_show_romanization"
         private const val KEY_AUTO_SYNC_LYRICS = "auto_sync_lyrics"
         private const val KEY_BATTERY_PROMPT_DISMISSED = "battery_prompt_dismissed"
+        private const val KEY_HAS_SEEN_LYRICS_HINT = "has_seen_lyrics_hint"
         val THEME_MODE_PREF_KEY = stringPreferencesKey("theme_mode")
     }
 }

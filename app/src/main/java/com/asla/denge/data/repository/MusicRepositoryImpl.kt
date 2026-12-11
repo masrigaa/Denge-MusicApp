@@ -219,6 +219,16 @@ class MusicRepositoryImpl(
         playlistDao.updateTrackCount(playlistId, count)
     }
 
+    override suspend fun removeTrackFromPlaylist(playlistId: String, videoId: String) {
+        playlistTrackDao.removeTrack(playlistId, videoId)
+        val count = playlistTrackDao.getTrackCount(playlistId)
+        playlistDao.updateTrackCount(playlistId, count)
+    }
+
+    override fun isTrackInPlaylist(playlistId: String, videoId: String): Flow<Boolean> {
+        return playlistTrackDao.isTrackInPlaylist(playlistId, videoId)
+    }
+
     override suspend fun deletePlaylist(playlistId: String) {
         if (playlistId == LIKED_SONGS_PLAYLIST_ID) return
         playlistTrackDao.clearPlaylist(playlistId)

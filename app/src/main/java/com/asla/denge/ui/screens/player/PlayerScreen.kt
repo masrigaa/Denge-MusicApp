@@ -80,6 +80,7 @@ import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import kotlinx.coroutines.launch
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -137,6 +138,7 @@ fun PlayerScreen(
     val lyricsState by viewModel.lyricsState.collectAsState()
     val showRomanization by viewModel.showRomanization.collectAsState()
     val autoSyncLyrics by viewModel.autoSyncLyrics.collectAsState()
+    val hasSeenLyricsHint by viewModel.hasSeenLyricsHint.collectAsState()
 
     var isLyricsFlipped by remember { mutableStateOf(false) }
     var showHdPreview by remember { mutableStateOf(false) }
@@ -307,20 +309,35 @@ fun PlayerScreen(
                                 verticalArrangement = Arrangement.spacedBy(6.dp),
                             ) {
                                 itemsIndexed(customPlaylists, key = { idx, p -> "${p.playlistId}_$idx" }) { _, playlist ->
+                                    val isInPlaylist by viewModel.isCurrentTrackInPlaylist(playlist.playlistId)
+                                        .collectAsState(initial = false)
                                     Row(
                                         modifier = Modifier
                                             .fillMaxWidth()
                                             .clip(RoundedCornerShape(10.dp))
-                                            .background(MaterialTheme.colorScheme.surfaceVariant)
+                                            .background(
+                                                if (isInPlaylist) {
+                                                    MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.45f)
+                                                } else {
+                                                    MaterialTheme.colorScheme.surfaceVariant
+                                                }
+                                            )
                                             .clickable {
-                                                viewModel.addCurrentTrackToPlaylist(playlist.playlistId)
-                                                showPlaylistDialog = false
+                                                if (isInPlaylist) {
+                                                    viewModel.removeCurrentTrackFromPlaylist(playlist.playlistId)
+                                                } else {
+                                                    viewModel.addCurrentTrackToPlaylist(playlist.playlistId)
+                                                }
                                             }
                                             .padding(12.dp),
                                         verticalAlignment = Alignment.CenterVertically,
                                     ) {
                                         Icon(
-                                            imageVector = Icons.AutoMirrored.Filled.PlaylistAdd,
+                                            imageVector = if (isInPlaylist) {
+                                                Icons.Default.Check
+                                            } else {
+                                                Icons.AutoMirrored.Filled.PlaylistAdd
+                                            },
                                             contentDescription = null,
                                             tint = MaterialTheme.colorScheme.primary,
                                         )
@@ -330,7 +347,15 @@ fun PlayerScreen(
                                             style = MaterialTheme.typography.bodyMedium,
                                             fontWeight = FontWeight.SemiBold,
                                             color = MaterialTheme.colorScheme.onSurface,
+                                            modifier = Modifier.weight(1f),
                                         )
+                                        if (isInPlaylist) {
+                                            Text(
+                                                text = "Added",
+                                                style = MaterialTheme.typography.labelSmall,
+                                                color = MaterialTheme.colorScheme.primary,
+                                            )
+                                        }
                                     }
                                 }
                             }
@@ -461,12 +486,18 @@ fun PlayerScreen(
                 com.asla.denge.ui.components.LyricsFlipCard(
                     track = track,
                     isFlipped = isLyricsFlipped,
-                    onFlipToggle = { isLyricsFlipped = !isLyricsFlipped },
+                    onFlipToggle = {
+                        if (!isLyricsFlipped) {
+                            viewModel.markLyricsHintSeen()
+                        }
+                        isLyricsFlipped = !isLyricsFlipped
+                    },
                     onArtworkTap = { showHdPreview = true },
                     lyricsState = lyricsState,
                     currentPositionMsFlow = viewModel.currentPositionMs,
                     showRomanization = showRomanization,
                     autoSyncLyrics = autoSyncLyrics,
+                    showSwipeHint = !hasSeenLyricsHint,
                     onToggleRomanization = { viewModel.toggleRomanization() },
                     onToggleAutoSync = { viewModel.toggleAutoSyncLyrics() },
                     onSeekTo = { posMs -> viewModel.seekTo(posMs) },
@@ -824,9 +855,21 @@ fun PlayerScreen(
                         derivedStateOf { queueListState.firstVisibleItemIndex >= 5 }
                     }
 
-                    androidx.compose.runtime.LaunchedEffect(currentIndex) {
+                    // Scroll to currently playing track only when the Queue sheet first opens,
+                    // so removing or reordering tracks doesn't yank the scroll position back.
+                    LaunchedEffect(Unit) {
                         if (currentIndex in queue.indices) {
-                            queueListState.animateScrollToItem((currentIndex - 1).coerceAtLeast(0))
+                            queueListState.scrollToItem((currentIndex - 1).coerceAtLeast(0))
+                        }
+                    }
+
+                    // Build stable per-occurrence keys so reordering items preserves drag gestures
+                    val queueKeys = remember(queue) {
+                        val seenCounts = HashMap<String, Int>(queue.size)
+                        queue.map { item ->
+                            val count = (seenCounts[item.videoId] ?: 0) + 1
+                            seenCounts[item.videoId] = count
+                            "sheet_queue_${item.videoId}_$count"
                         }
                     }
 
@@ -843,12 +886,14 @@ fun PlayerScreen(
                         ) {
                             itemsIndexed(
                                 items = queue,
-                                key = { idx, item -> "sheet_queue_${idx}_${item.videoId}" }
+                                key = { idx, _ -> queueKeys[idx] }
                             ) { idx, qTrack ->
+                                val currentIdx by rememberUpdatedState(idx)
+                                val currentQueueSize by rememberUpdatedState(queue.size)
                                 val dismissState = rememberSwipeToDismissBoxState(
                                     confirmValueChange = { dismissValue ->
                                         if (dismissValue == SwipeToDismissBoxValue.StartToEnd || dismissValue == SwipeToDismissBoxValue.EndToStart) {
-                                            viewModel.removeFromQueue(idx)
+                                            viewModel.removeFromQueue(currentIdx)
                                             true
                                         } else {
                                             false
@@ -887,13 +932,14 @@ fun PlayerScreen(
                                     enableDismissFromEndToStart = true,
                                     modifier = Modifier
                                         .fillMaxWidth()
+                                        .animateItem()
                                         .padding(vertical = 3.dp),
                                 ) {
                                     TrackItem(
                                         track = qTrack,
                                         isPlaying = idx == currentIndex,
                                         onClick = {
-                                            viewModel.playTrackAt(idx)
+                                            viewModel.playTrackAt(currentIdx)
                                         },
                                         onPlayNext = {
                                             viewModel.playNextInQueue(qTrack)
@@ -902,13 +948,13 @@ fun PlayerScreen(
                                             viewModel.addToQueue(qTrack)
                                         },
                                         onRemoveFromQueue = {
-                                            viewModel.removeFromQueue(idx)
+                                            viewModel.removeFromQueue(currentIdx)
                                         },
                                         onMoveUp = if (idx > 0) {
-                                            { viewModel.moveQueueItem(idx, idx - 1) }
+                                            { viewModel.moveQueueItem(currentIdx, currentIdx - 1) }
                                         } else null,
                                         onMoveDown = if (idx < queue.size - 1) {
-                                            { viewModel.moveQueueItem(idx, idx + 1) }
+                                            { viewModel.moveQueueItem(currentIdx, currentIdx + 1) }
                                         } else null,
                                         dragHandle = {
                                             var accumulatedY by remember { mutableFloatStateOf(0f) }
@@ -921,18 +967,21 @@ fun PlayerScreen(
                                                 modifier = Modifier
                                                     .size(38.dp)
                                                     .padding(6.dp)
-                                                    .pointerInput(qTrack.videoId, idx, queue.size) {
+                                                    .pointerInput(Unit) {
                                                         detectDragGestures(
                                                             onDragStart = { accumulatedY = 0f },
                                                             onDrag = { change, dragAmount ->
                                                                 change.consume()
                                                                 accumulatedY += dragAmount.y
-                                                                if (accumulatedY > stepPx && idx < queue.size - 1) {
-                                                                    viewModel.moveQueueItem(idx, idx + 1)
-                                                                    accumulatedY = 0f
-                                                                } else if (accumulatedY < -stepPx && idx > 0) {
-                                                                    viewModel.moveQueueItem(idx, idx - 1)
-                                                                    accumulatedY = 0f
+                                                                while (accumulatedY > stepPx && currentIdx < currentQueueSize - 1) {
+                                                                    val from = currentIdx
+                                                                    viewModel.moveQueueItem(from, from + 1)
+                                                                    accumulatedY -= stepPx
+                                                                }
+                                                                while (accumulatedY < -stepPx && currentIdx > 0) {
+                                                                    val from = currentIdx
+                                                                    viewModel.moveQueueItem(from, from - 1)
+                                                                    accumulatedY += stepPx
                                                                 }
                                                             },
                                                             onDragEnd = { accumulatedY = 0f },

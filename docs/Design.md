@@ -377,4 +377,4 @@ All scrollable content must clear `nav height (90dp) + mini player (64dp) + gap 
 
 ---
 
-*Last updated: December 2026 • Design Specification Version 2.2.5*
+*Last updated: December 2026 • Design Specification Version 2.3.1*

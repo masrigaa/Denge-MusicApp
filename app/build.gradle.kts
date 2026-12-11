@@ -14,8 +14,8 @@ android {
         applicationId = "com.asla.denge"
         minSdk = 31
         targetSdk = 36
-        versionCode = 232
-        versionName = "2.2.5"
+        versionCode = 236
+        versionName = "2.3.1"
 
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"

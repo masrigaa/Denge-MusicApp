@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.ui.Alignment
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.LibraryMusic
@@ -32,7 +33,10 @@ import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -67,6 +71,11 @@ import com.asla.denge.ui.screens.search.SearchScreen
 import com.asla.denge.ui.screens.settings.SettingsScreen
 import org.koin.androidx.compose.koinViewModel
 import org.koin.compose.koinInject
+
+/**
+ * Dynamic height inset occupied by the floating MiniPlayer overlay when visible.
+ */
+val LocalMiniPlayerHeight = compositionLocalOf { 0.dp }
 
 /**
  * Route definitions for the app.
@@ -139,6 +148,9 @@ fun AdsFreeNavHost(
     val currentDestination = navBackStackEntry?.destination
     val isOnboarding = currentDestination?.route == Routes.ONBOARDING
 
+    val playerState by playerViewModel.playerState.collectAsState()
+    val miniPlayerHeight = if (!isOnboarding && playerState.currentTrack != null) 80.dp else 0.dp
+
     var isPlayerExpanded by rememberSaveable { mutableStateOf(false) }
 
     val context = LocalContext.current
@@ -159,83 +171,80 @@ fun AdsFreeNavHost(
     }
 
 
+    CompositionLocalProvider(LocalMiniPlayerHeight provides miniPlayerHeight) {
     Box(modifier = modifier.fillMaxSize()) {
         Scaffold(
             containerColor = MaterialTheme.colorScheme.background,
             contentWindowInsets = WindowInsets(0, 0, 0, 0),
             bottomBar = {
                 if (!isOnboarding) {
-                    Column {
-                        MiniPlayer(
-                            playerViewModel = playerViewModel,
-                            onClick = { isPlayerExpanded = true },
-                        )
-                        val outlineVariant = MaterialTheme.colorScheme.outlineVariant
-                        NavigationBar(
-                            containerColor = MaterialTheme.colorScheme.background,
-                            tonalElevation = 0.dp,
-                            modifier = Modifier.drawBehind {
-                                val strokeWidth = 1.dp.toPx()
-                                drawLine(
-                                    color = outlineVariant,
-                                    start = Offset(0f, 0f),
-                                    end = Offset(size.width, 0f),
-                                    strokeWidth = strokeWidth
-                                )
-                            }
-                        ) {
-                            bottomNavItems.forEach { item ->
-                                val isSelected = currentDestination?.hierarchy?.any {
-                                    it.route == item.route
-                                } == true
-                                NavigationBarItem(
-                                    icon = {
-                                        Icon(
-                                            imageVector = if (isSelected) item.selectedIcon else item.unselectedIcon,
-                                            contentDescription = stringResource(item.labelResId),
-                                            modifier = Modifier.size(24.dp)
-                                        )
-                                    },
-                                    label = {
-                                        Text(
-                                            text = stringResource(item.labelResId),
-                                            style = MaterialTheme.typography.labelSmall,
-                                            fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal
-                                        )
-                                    },
-                                    selected = isSelected,
-                                    onClick = {
-                                        navController.navigate(item.route) {
-                                            popUpTo(navController.graph.findStartDestination().id) {
-                                                saveState = true
-                                            }
-                                            launchSingleTop = true
-                                            restoreState = true
-                                        }
-                                    },
-                                    colors = NavigationBarItemDefaults.colors(
-                                        selectedIconColor = MaterialTheme.colorScheme.primary,
-                                        selectedTextColor = MaterialTheme.colorScheme.primary,
-                                        indicatorColor = Color.Transparent,
-                                        unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                                        unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                    val outlineVariant = MaterialTheme.colorScheme.outlineVariant
+                    NavigationBar(
+                        containerColor = MaterialTheme.colorScheme.background,
+                        tonalElevation = 0.dp,
+                        modifier = Modifier.drawBehind {
+                            val strokeWidth = 1.dp.toPx()
+                            drawLine(
+                                color = outlineVariant,
+                                start = Offset(0f, 0f),
+                                end = Offset(size.width, 0f),
+                                strokeWidth = strokeWidth
+                            )
+                        }
+                    ) {
+                        bottomNavItems.forEach { item ->
+                            val isSelected = currentDestination?.hierarchy?.any {
+                                it.route == item.route
+                            } == true
+                            NavigationBarItem(
+                                icon = {
+                                    Icon(
+                                        imageVector = if (isSelected) item.selectedIcon else item.unselectedIcon,
+                                        contentDescription = stringResource(item.labelResId),
+                                        modifier = Modifier.size(24.dp)
                                     )
+                                },
+                                label = {
+                                    Text(
+                                        text = stringResource(item.labelResId),
+                                        style = MaterialTheme.typography.labelSmall,
+                                        fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal
+                                    )
+                                },
+                                selected = isSelected,
+                                onClick = {
+                                    navController.navigate(item.route) {
+                                        popUpTo(navController.graph.findStartDestination().id) {
+                                            saveState = true
+                                        }
+                                        launchSingleTop = true
+                                        restoreState = true
+                                    }
+                                },
+                                colors = NavigationBarItemDefaults.colors(
+                                    selectedIconColor = MaterialTheme.colorScheme.primary,
+                                    selectedTextColor = MaterialTheme.colorScheme.primary,
+                                    indicatorColor = Color.Transparent,
+                                    unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant,
                                 )
-                            }
+                            )
                         }
                     }
                 }
             },
         ) { innerPadding ->
-            NavHost(
-                navController = navController,
-                startDestination = startRoute,
-                modifier = Modifier.padding(bottom = if (isOnboarding) 0.dp else innerPadding.calculateBottomPadding()),
-                enterTransition = { fadeIn(animationSpec = tween(150, easing = LinearOutSlowInEasing)) },
-                exitTransition = { fadeOut(animationSpec = tween(150, easing = FastOutLinearInEasing)) },
-                popEnterTransition = { fadeIn(animationSpec = tween(150, easing = LinearOutSlowInEasing)) },
-                popExitTransition = { fadeOut(animationSpec = tween(150, easing = FastOutLinearInEasing)) },
-            ) {
+            val navBottomPadding = if (isOnboarding) 0.dp else innerPadding.calculateBottomPadding()
+            Box(modifier = Modifier.fillMaxSize()) {
+                NavHost(
+                    navController = navController,
+                    startDestination = startRoute,
+                    modifier = Modifier.padding(bottom = navBottomPadding),
+                    enterTransition = { fadeIn(animationSpec = tween(150, easing = LinearOutSlowInEasing)) },
+                    exitTransition = { fadeOut(animationSpec = tween(150, easing = FastOutLinearInEasing)) },
+                    popEnterTransition = { fadeIn(animationSpec = tween(150, easing = LinearOutSlowInEasing)) },
+                    popExitTransition = { fadeOut(animationSpec = tween(150, easing = FastOutLinearInEasing)) },
+                ) {
                 composable(Routes.ONBOARDING) {
                     OnboardingScreen(
                         onComplete = {
@@ -258,6 +267,17 @@ fun AdsFreeNavHost(
                     SettingsScreen()
                 }
             }
+
+            if (!isOnboarding) {
+                MiniPlayer(
+                    playerViewModel = playerViewModel,
+                    onClick = { isPlayerExpanded = true },
+                    modifier = Modifier
+                        .align(Alignment.BottomCenter)
+                        .padding(bottom = navBottomPadding),
+                )
+            }
+        }
         }
 
         // Handle system back gesture: Close Now Playing player first before navigating destinations
@@ -276,6 +296,7 @@ fun AdsFreeNavHost(
                 viewModel = playerViewModel,
             )
         }
+    }
     }
 }
 

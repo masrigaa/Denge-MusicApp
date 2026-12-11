@@ -51,6 +51,13 @@ class PlayerViewModel(
             initialValue = settingsRepository.getAutoSyncLyricsSync(),
         )
 
+    val hasSeenLyricsHint: StateFlow<Boolean> = settingsRepository.getHasSeenLyricsHint()
+        .stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5000),
+            initialValue = settingsRepository.getHasSeenLyricsHintSync(),
+        )
+
     private var lastLoadedLyricsVideoId: String? = null
     private var lyricsFetchJob: Job? = null
 
@@ -110,6 +117,12 @@ class PlayerViewModel(
     fun toggleAutoSyncLyrics() {
         viewModelScope.launch {
             settingsRepository.setAutoSyncLyrics(!autoSyncLyrics.value)
+        }
+    }
+
+    fun markLyricsHintSeen() {
+        if (!hasSeenLyricsHint.value) {
+            settingsRepository.setLyricsHintSeen(true)
         }
     }
 
@@ -191,6 +204,18 @@ class PlayerViewModel(
         viewModelScope.launch {
             musicRepository.addTrackToPlaylist(playlistId, current)
         }
+    }
+
+    fun removeCurrentTrackFromPlaylist(playlistId: String) {
+        val current = playerState.value.currentTrack ?: return
+        viewModelScope.launch {
+            musicRepository.removeTrackFromPlaylist(playlistId, current.videoId)
+        }
+    }
+
+    fun isCurrentTrackInPlaylist(playlistId: String): Flow<Boolean> {
+        val videoId = playerState.value.currentTrack?.videoId ?: return kotlinx.coroutines.flow.flowOf(false)
+        return musicRepository.isTrackInPlaylist(playlistId, videoId)
     }
 
     fun createPlaylistAndAddCurrent(title: String) {

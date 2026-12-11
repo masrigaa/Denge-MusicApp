@@ -43,6 +43,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.graphics.BlendMode
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
@@ -71,6 +76,7 @@ fun LyricsFlipCard(
     currentPositionMsFlow: StateFlow<Long>,
     showRomanization: Boolean,
     autoSyncLyrics: Boolean,
+    showSwipeHint: Boolean = false,
     onToggleRomanization: () -> Unit,
     onToggleAutoSync: () -> Unit,
     onSeekTo: (Long) -> Unit,
@@ -115,18 +121,38 @@ fun LyricsFlipCard(
     ) {
         if (rotation <= 90f) {
             // Front: Album Artwork
-            TrackArtwork(
-                title = track.title,
-                thumbnailUrl = track.thumbnailUrl,
-                videoId = track.videoId,
-                modifier = Modifier
-                    .fillMaxSize()
-                    .clip(cardShape)
-                    .clickable { onArtworkTap() },
-                shape = cardShape,
-                iconSize = 96.dp,
-                showBorder = true,
-            )
+            Box(modifier = Modifier.fillMaxSize()) {
+                TrackArtwork(
+                    title = track.title,
+                    thumbnailUrl = track.thumbnailUrl,
+                    videoId = track.videoId,
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .clip(cardShape)
+                        .clickable { onArtworkTap() },
+                    shape = cardShape,
+                    iconSize = 96.dp,
+                    showBorder = true,
+                )
+
+                if (showSwipeHint) {
+                    Surface(
+                        shape = RoundedCornerShape(16.dp),
+                        color = Color.Black.copy(alpha = 0.56f),
+                        modifier = Modifier
+                            .align(Alignment.BottomCenter)
+                            .padding(bottom = 14.dp),
+                    ) {
+                        Text(
+                            text = "⇄ Swipe for lyrics",
+                            style = MaterialTheme.typography.labelSmall,
+                            fontWeight = FontWeight.Medium,
+                            color = Color.White.copy(alpha = 0.92f),
+                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 5.dp),
+                        )
+                    }
+                }
+            }
         } else {
             // Back: Focused Lyrics Sleeve
             Box(
@@ -294,10 +320,13 @@ private fun LyricsCardBackContent(
 
         // Subtle footer hint
         Text(
-            text = if (loadedResult != null) {
-                "Swipe to flip back • ${loadedResult.source}"
-            } else {
-                "Swipe to flip back"
+            text = when {
+                loadedResult != null && loadedResult.isSynced && autoSyncLyrics ->
+                    "Tap line to seek • Swipe to flip back • ${loadedResult.source}"
+                loadedResult != null ->
+                    "Swipe to flip back • ${loadedResult.source}"
+                else ->
+                    "Swipe to flip back"
             },
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.65f),
@@ -366,7 +395,23 @@ private fun LyricsLinesList(
         }
     }
 
-    BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
+    BoxWithConstraints(
+        modifier = Modifier
+            .fillMaxSize()
+            .graphicsLayer(compositingStrategy = CompositingStrategy.Offscreen)
+            .drawWithContent {
+                drawContent()
+                drawRect(
+                    brush = Brush.verticalGradient(
+                        0f to Color.Transparent,
+                        0.12f to Color.Black,
+                        0.88f to Color.Black,
+                        1f to Color.Transparent,
+                    ),
+                    blendMode = BlendMode.DstIn,
+                )
+            },
+    ) {
         val topCenterPad = (maxHeight * 0.34f).coerceAtLeast(32.dp)
         val bottomCenterPad = (maxHeight * 0.42f).coerceAtLeast(40.dp)
 

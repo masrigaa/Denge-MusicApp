@@ -236,4 +236,4 @@ Swipe Artwork ──▶ PlayerViewModel.loadLyricsForCurrentTrack()
 
 ---
 
-*Last updated: December 2026 • Architecture Specification Version 2.2.5*
+*Last updated: December 2026 • Architecture Specification Version 2.3.1*

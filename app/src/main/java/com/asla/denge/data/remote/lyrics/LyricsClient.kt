@@ -315,7 +315,7 @@ class LyricsClient(
 
     companion object {
         private const val LRCLIB_BASE_URL = "https://lrclib.net/api"
-        private const val USER_AGENT = "DengeMusicApp/2.2.5 (https://github.com/masrigaa/Denge-MusicApp)"
+        private const val USER_AGENT = "DengeMusicApp/2.3.1 (https://github.com/masrigaa/Denge-MusicApp)"
     }
 }
 

@@ -43,6 +43,12 @@ interface MusicRepository {
     /** Add track to an existing playlist. */
     suspend fun addTrackToPlaylist(playlistId: String, track: Track)
 
+    /** Remove track from an existing playlist. */
+    suspend fun removeTrackFromPlaylist(playlistId: String, videoId: String)
+
+    /** Observe whether a track is in a playlist. */
+    fun isTrackInPlaylist(playlistId: String, videoId: String): Flow<Boolean>
+
     /** Delete a custom playlist. */
     suspend fun deletePlaylist(playlistId: String)
 

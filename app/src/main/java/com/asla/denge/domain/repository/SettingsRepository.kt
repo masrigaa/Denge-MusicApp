@@ -23,5 +23,9 @@ interface SettingsRepository {
 
     fun isBatteryPromptDismissed(): Boolean
     fun setBatteryPromptDismissed(dismissed: Boolean)
+
+    fun getHasSeenLyricsHint(): Flow<Boolean>
+    fun getHasSeenLyricsHintSync(): Boolean
+    fun setLyricsHintSeen(seen: Boolean)
 }
 

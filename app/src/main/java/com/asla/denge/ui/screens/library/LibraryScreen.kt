@@ -11,11 +11,13 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
@@ -29,6 +31,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.QueueMusic
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.ArrowUpward
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.DeleteOutline
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.rememberCoroutineScope
@@ -42,10 +45,13 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FloatingActionButton
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Tab
 import androidx.compose.material3.TabRow
@@ -71,6 +77,7 @@ import com.asla.denge.domain.model.Playlist
 import com.asla.denge.ui.components.TrackItem
 import org.koin.androidx.compose.koinViewModel
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun LibraryScreen(
     modifier: Modifier = Modifier,
@@ -79,6 +86,10 @@ fun LibraryScreen(
     val playlists by viewModel.playlists.collectAsState()
     val likedSongs by viewModel.likedSongs.collectAsState()
     val history by viewModel.history.collectAsState()
+    val miniPlayerInset by animateDpAsState(
+        targetValue = com.asla.denge.ui.navigation.LocalMiniPlayerHeight.current,
+        label = "libraryMiniPlayerInset",
+    )
 
     val pagerState = rememberPagerState(initialPage = 0) { 3 }
     val tabs = listOf("Playlists", "Liked Songs", "History")
@@ -154,99 +165,131 @@ fun LibraryScreen(
         )
     }
 
-    // Playlist Tracks Detail Dialog
+    // Playlist Tracks Detail Sheet (Full-width ModalBottomSheet for spacious track management)
     selectedPlaylistForDetail?.let { playlist ->
         val playlistTracks by viewModel.getPlaylistTracks(playlist.playlistId).collectAsState(initial = emptyList())
-        AlertDialog(
+        ModalBottomSheet(
             onDismissRequest = { selectedPlaylistForDetail = null },
-            title = {
+            containerColor = MaterialTheme.colorScheme.surface,
+        ) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 20.dp)
+                    .padding(bottom = 24.dp),
+            ) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.SpaceBetween,
                 ) {
-                    Text(
-                        text = playlist.title,
-                        style = MaterialTheme.typography.titleLarge,
-                        color = MaterialTheme.colorScheme.onSurface,
-                        modifier = Modifier.weight(1f),
-                    )
-                    if (playlist.isEditable) {
-                        IconButton(
-                            onClick = {
-                                viewModel.deletePlaylist(playlist.playlistId)
-                                selectedPlaylistForDetail = null
-                            }
-                        ) {
-                            Icon(
-                                imageVector = Icons.Default.DeleteOutline,
-                                contentDescription = "Delete Playlist",
-                                tint = MaterialTheme.colorScheme.error,
-                            )
-                        }
-                    }
-                }
-            },
-            text = {
-                Column(modifier = Modifier.fillMaxWidth()) {
-                    Text(
-                        text = if (playlistTracks.size == 1) "1 track in this playlist" else "${playlistTracks.size} tracks in this playlist",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                    Spacer(modifier = Modifier.height(12.dp))
-                    if (playlistTracks.isEmpty()) {
+                    Column(modifier = Modifier.weight(1f)) {
                         Text(
-                            text = "No tracks in this playlist yet. Add songs from Player or recommendations.",
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.padding(vertical = 16.dp),
+                            text = playlist.title,
+                            style = MaterialTheme.typography.titleLarge,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.onSurface,
                         )
-                    } else {
-                        LazyColumn(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .height(260.dp),
-                            verticalArrangement = Arrangement.spacedBy(6.dp),
-                        ) {
-                            itemsIndexed(playlistTracks, key = { idx, item -> "${playlist.playlistId}_${item.videoId}_$idx" }) { _, track ->
-                                TrackItem(
-                                    track = track,
-                                    onClick = { viewModel.playTrack(track, playlistTracks) },
-                                    onPlayNext = { viewModel.playNext(track) },
-                                    onAddToQueue = { viewModel.addToQueue(track) },
+                        Spacer(modifier = Modifier.height(2.dp))
+                        Text(
+                            text = if (playlistTracks.size == 1) "1 track in this playlist" else "${playlistTracks.size} tracks in this playlist",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        if (playlistTracks.isNotEmpty()) {
+                            Button(
+                                onClick = {
+                                    viewModel.playTrack(playlistTracks.first(), playlistTracks)
+                                    selectedPlaylistForDetail = null
+                                },
+                                colors = ButtonDefaults.buttonColors(
+                                    containerColor = MaterialTheme.colorScheme.primary,
+                                    contentColor = MaterialTheme.colorScheme.onPrimary,
+                                ),
+                                shape = RoundedCornerShape(12.dp),
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Default.PlayArrow,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(16.dp),
+                                )
+                                Spacer(modifier = Modifier.width(4.dp))
+                                Text("Play All")
+                            }
+                        }
+                        if (playlist.isEditable) {
+                            Spacer(modifier = Modifier.width(4.dp))
+                            IconButton(
+                                onClick = {
+                                    viewModel.deletePlaylist(playlist.playlistId)
+                                    selectedPlaylistForDetail = null
+                                }
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Default.DeleteOutline,
+                                    contentDescription = "Delete Playlist",
+                                    tint = MaterialTheme.colorScheme.error,
                                 )
                             }
                         }
                     }
                 }
-            },
-            confirmButton = {
-                if (playlistTracks.isNotEmpty()) {
-                    Button(
-                        onClick = {
-                            viewModel.playTrack(playlistTracks.first(), playlistTracks)
-                            selectedPlaylistForDetail = null
-                        },
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = MaterialTheme.colorScheme.primary,
-                            contentColor = MaterialTheme.colorScheme.onPrimary,
-                        ),
-                        shape = RoundedCornerShape(12.dp),
+
+                Spacer(modifier = Modifier.height(14.dp))
+                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                Spacer(modifier = Modifier.height(10.dp))
+
+                if (playlistTracks.isEmpty()) {
+                    Text(
+                        text = "No tracks in this playlist yet. Add songs from Player or recommendations.",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(vertical = 28.dp),
+                    )
+                } else {
+                    LazyColumn(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .heightIn(min = 140.dp, max = 420.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
-                        Icon(imageVector = Icons.Default.PlayArrow, contentDescription = null)
-                        Spacer(modifier = Modifier.width(6.dp))
-                        Text("Play All")
+                        itemsIndexed(playlistTracks, key = { idx, item -> "${playlist.playlistId}_${item.videoId}_$idx" }) { _, track ->
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                Box(modifier = Modifier.weight(1f)) {
+                                    TrackItem(
+                                        track = track,
+                                        onClick = { viewModel.playTrack(track, playlistTracks) },
+                                        onPlayNext = { viewModel.playNext(track) },
+                                        onAddToQueue = { viewModel.addToQueue(track) },
+                                    )
+                                }
+                                if (playlist.isEditable) {
+                                    IconButton(
+                                        onClick = {
+                                            viewModel.removeTrackFromPlaylist(playlist.playlistId, track.videoId)
+                                        },
+                                        modifier = Modifier.size(36.dp),
+                                    ) {
+                                        Icon(
+                                            imageVector = Icons.Default.Close,
+                                            contentDescription = "Remove from playlist",
+                                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                            modifier = Modifier.size(18.dp),
+                                        )
+                                    }
+                                }
+                            }
+                        }
                     }
                 }
-            },
-            dismissButton = {
-                TextButton(onClick = { selectedPlaylistForDetail = null }) {
-                    Text("Close")
-                }
-            },
-            containerColor = MaterialTheme.colorScheme.surface,
-        )
+            }
+        }
     }
 
     Box(modifier = modifier.fillMaxSize()) {
@@ -346,7 +389,7 @@ fun LibraryScreen(
                                             onClick = { selectedPlaylistForDetail = playlist }
                                         )
                                     }
-                                    item { Spacer(modifier = Modifier.height(88.dp)) }
+                                    item { Spacer(modifier = Modifier.height(88.dp + miniPlayerInset)) }
                                 }
                             }
                         }
@@ -404,7 +447,7 @@ fun LibraryScreen(
                                             onAddToQueue = { viewModel.addToQueue(track) },
                                         )
                                     }
-                                    item { Spacer(modifier = Modifier.height(88.dp)) }
+                                    item { Spacer(modifier = Modifier.height(88.dp + miniPlayerInset)) }
                                 }
                             }
                         }
@@ -462,7 +505,7 @@ fun LibraryScreen(
                                             onAddToQueue = { viewModel.addToQueue(track) },
                                         )
                                     }
-                                    item { Spacer(modifier = Modifier.height(88.dp)) }
+                                    item { Spacer(modifier = Modifier.height(88.dp + miniPlayerInset)) }
                                 }
                             }
                         }
@@ -485,7 +528,7 @@ fun LibraryScreen(
                 .align(Alignment.BottomEnd)
                 .padding(
                     end = 20.dp,
-                    bottom = if (pagerState.currentPage == 0) 76.dp else 16.dp
+                    bottom = (if (pagerState.currentPage == 0) 76.dp else 16.dp) + miniPlayerInset
                 )
         ) {
             FloatingActionButton(
@@ -520,7 +563,7 @@ fun LibraryScreen(
                 },
                 modifier = Modifier
                     .align(Alignment.BottomEnd)
-                    .padding(end = 20.dp, bottom = 16.dp),
+                    .padding(end = 20.dp, bottom = 16.dp + miniPlayerInset),
                 containerColor = MaterialTheme.colorScheme.primary,
                 contentColor = MaterialTheme.colorScheme.onPrimary,
                 shape = RoundedCornerShape(16.dp),

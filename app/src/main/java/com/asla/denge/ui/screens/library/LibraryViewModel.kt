@@ -67,5 +67,11 @@ class LibraryViewModel(
     fun getPlaylistTracks(playlistId: String): Flow<List<Track>> {
         return musicRepository.getPlaylistTracks(playlistId)
     }
+
+    fun removeTrackFromPlaylist(playlistId: String, videoId: String) {
+        viewModelScope.launch {
+            musicRepository.removeTrackFromPlaylist(playlistId, videoId)
+        }
+    }
 }
 

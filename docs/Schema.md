@@ -287,7 +287,7 @@ erDiagram
 
 ---
 
-*Last updated: December 2026 • Database Schema Specification Version 2.2.5*
+*Last updated: December 2026 • Database Schema Specification Version 2.3.1*
 
 ### Non-Room Storage & Caches (v2.2.5)
 - **Settings Preferences (`denge_settings_prefs` / DataStore)**: Stores `audio_quality`, `theme_mode`, `auto_show_romanization`, `auto_sync_lyrics`, and `battery_prompt_dismissed`.

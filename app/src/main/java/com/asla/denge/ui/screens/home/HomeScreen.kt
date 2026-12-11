@@ -21,7 +21,9 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.key
 import androidx.compose.foundation.shape.CircleShape
@@ -31,6 +33,11 @@ import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.MusicNote
 import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.foundation.clickable
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.style.TextOverflow
+import com.asla.denge.domain.model.Track
+import com.asla.denge.ui.components.TrackArtwork
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -253,7 +260,7 @@ fun HomeScreen(
                     modifier = Modifier.fillMaxSize(),
                     verticalArrangement = Arrangement.spacedBy(16.dp),
                 ) {
-                    // 1. Recently Played (1-3 most recent tracks)
+                    // 1. Recently Played (2-Column Quick Picks Grid)
                     if (history.isNotEmpty()) {
                         item {
                             Spacer(modifier = Modifier.height(4.dp))
@@ -278,23 +285,32 @@ fun HomeScreen(
                                             color = MaterialTheme.colorScheme.onSurface,
                                         )
                                         Text(
-                                            text = "Continue listening to your favorite songs",
+                                            text = "Jump right back into your recent tracks",
                                             style = MaterialTheme.typography.bodySmall,
                                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                                         )
                                     }
                                 }
                             }
-                            Spacer(modifier = Modifier.height(8.dp))
+                            Spacer(modifier = Modifier.height(10.dp))
                             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                                history.take(3).forEach { track ->
-                                    key(track.videoId) {
-                                        TrackItem(
-                                            track = track,
-                                            onClick = { viewModel.playTrack(track, history) },
-                                            onPlayNext = { viewModel.playNext(track) },
-                                            onAddToQueue = { viewModel.addToQueue(track) },
-                                        )
+                                history.take(4).chunked(2).forEach { rowTracks ->
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                    ) {
+                                        rowTracks.forEach { track ->
+                                            key(track.videoId) {
+                                                QuickPickGridCard(
+                                                    track = track,
+                                                    onClick = { viewModel.playTrack(track, history) },
+                                                    modifier = Modifier.weight(1f),
+                                                )
+                                            }
+                                        }
+                                        if (rowTracks.size == 1) {
+                                            Spacer(modifier = Modifier.weight(1f))
+                                        }
                                     }
                                 }
                             }
@@ -548,23 +564,24 @@ fun HomeScreen(
 
                             Spacer(modifier = Modifier.height(12.dp))
 
-                            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                                section.tracks.forEach { track ->
-                                    key(track.videoId) {
-                                        TrackItem(
-                                            track = track,
-                                            onClick = { viewModel.playTrack(track, section.tracks) },
-                                            onPlayNext = { viewModel.playNext(track) },
-                                            onAddToQueue = { viewModel.addToQueue(track) },
-                                        )
-                                    }
+                            LazyRow(
+                                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                            ) {
+                                itemsIndexed(
+                                    items = section.tracks,
+                                    key = { idx, t -> "${section.title}_${t.videoId}_$idx" },
+                                ) { _, track ->
+                                    GenreCarouselCard(
+                                        track = track,
+                                        onClick = { viewModel.playTrack(track, section.tracks) },
+                                    )
                                 }
                             }
                         }
                     }
 
                     item {
-                        Spacer(modifier = Modifier.height(80.dp))
+                        Spacer(modifier = Modifier.height(16.dp + com.asla.denge.ui.navigation.LocalMiniPlayerHeight.current))
                     }
                 }
             }
@@ -572,6 +589,115 @@ fun HomeScreen(
     }
 }
 }
+}
+
+@Composable
+private fun QuickPickGridCard(
+    track: Track,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Row(
+        modifier = modifier
+            .height(58.dp)
+            .clip(RoundedCornerShape(14.dp))
+            .background(MaterialTheme.colorScheme.surface)
+            .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(14.dp))
+            .clickable(onClick = onClick),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        TrackArtwork(
+            title = track.title,
+            thumbnailUrl = track.thumbnailUrl,
+            videoId = track.videoId,
+            modifier = Modifier.size(58.dp),
+            shape = RoundedCornerShape(topStart = 14.dp, bottomStart = 14.dp),
+            iconSize = 20.dp,
+        )
+        Column(
+            modifier = Modifier
+                .weight(1f)
+                .padding(horizontal = 10.dp),
+            verticalArrangement = Arrangement.Center,
+        ) {
+            Text(
+                text = track.title,
+                style = MaterialTheme.typography.labelLarge,
+                fontWeight = FontWeight.SemiBold,
+                color = MaterialTheme.colorScheme.onSurface,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+            Text(
+                text = track.artistName,
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+    }
+}
+
+@Composable
+private fun GenreCarouselCard(
+    track: Track,
+    onClick: () -> Unit,
+) {
+    Column(
+        modifier = Modifier
+            .width(136.dp)
+            .clip(RoundedCornerShape(topStart = 14.dp, topEnd = 14.dp, bottomStart = 6.dp, bottomEnd = 6.dp))
+            .clickable(onClick = onClick)
+            .padding(bottom = 2.dp),
+    ) {
+        Box(
+            modifier = Modifier
+                .size(136.dp),
+        ) {
+            TrackArtwork(
+                title = track.title,
+                thumbnailUrl = track.thumbnailUrl,
+                videoId = track.videoId,
+                modifier = Modifier.fillMaxSize(),
+                shape = RoundedCornerShape(14.dp),
+                iconSize = 36.dp,
+                showBorder = true,
+            )
+            Box(
+                modifier = Modifier
+                    .align(Alignment.BottomEnd)
+                    .padding(7.dp)
+                    .size(28.dp)
+                    .clip(CircleShape)
+                    .background(Color.Black.copy(alpha = 0.62f)),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(
+                    imageVector = Icons.Default.PlayArrow,
+                    contentDescription = "Play",
+                    tint = Color.White,
+                    modifier = Modifier.size(16.dp),
+                )
+            }
+        }
+        Spacer(modifier = Modifier.height(7.dp))
+        Text(
+            text = track.title,
+            style = MaterialTheme.typography.bodyMedium,
+            fontWeight = FontWeight.SemiBold,
+            color = MaterialTheme.colorScheme.onSurface,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
+        Text(
+            text = track.artistName,
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
+    }
 }
 
 @Composable

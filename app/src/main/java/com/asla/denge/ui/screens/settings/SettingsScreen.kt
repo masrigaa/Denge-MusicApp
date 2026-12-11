@@ -23,8 +23,20 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material.icons.filled.BatteryChargingFull
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.GraphicEq
+import androidx.compose.material.icons.filled.HighQuality
+import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.filled.LibraryMusic
+import androidx.compose.material.icons.filled.Memory
+import androidx.compose.material.icons.filled.Palette
+import androidx.compose.material.icons.filled.Storage
+import androidx.compose.material.icons.filled.Subtitles
+import androidx.compose.material.icons.filled.Timer
+import androidx.compose.material.icons.filled.Translate
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -195,7 +207,7 @@ fun SettingsScreen(
                 )
                 Spacer(modifier = Modifier.height(4.dp))
                 Text(
-                    text = "Profile & App Customization",
+                    text = "Playback, lyrics & app preferences",
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -282,9 +294,9 @@ fun SettingsScreen(
 
             Spacer(modifier = Modifier.height(16.dp))
 
-            // 1. Music Settings Box (Genres, Equalizer, Audio Quality)
+            // 1. Music & Audio Box (Genres, Equalizer, Audio Quality)
             Text(
-                text = "MUSIC SETTINGS",
+                text = "MUSIC & AUDIO",
                 style = MaterialTheme.typography.labelMedium,
                 fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.primary,
@@ -301,6 +313,8 @@ fun SettingsScreen(
                 Column {
                     SettingsRow(
                         title = "Manage Home Genres",
+                        subtitle = "Customize your Home feed shelves",
+                        icon = Icons.Default.LibraryMusic,
                         value = "${availableGenres.count { it.isSelected }} selected",
                         onClick = { showGenreDialog = true },
                         isInteractive = true,
@@ -308,6 +322,7 @@ fun SettingsScreen(
                     HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                     SettingsRow(
                         title = stringResource(R.string.player_equalizer),
+                        icon = Icons.Default.GraphicEq,
                         value = activePreset,
                         onClick = { showEqDialog = true },
                         isInteractive = true,
@@ -315,6 +330,7 @@ fun SettingsScreen(
                     HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                     SettingsRow(
                         title = "Audio Streaming Quality",
+                        icon = Icons.Default.HighQuality,
                         value = if (audioQuality == com.asla.denge.domain.model.AudioQuality.HIGH) "High (160 kbps)" else "Data Saver (70 kbps)",
                         onClick = { showQualityDialog = true },
                         isInteractive = true,
@@ -324,9 +340,9 @@ fun SettingsScreen(
 
             Spacer(modifier = Modifier.height(18.dp))
 
-            // 1b. Lyrics Settings
+            // 1b. Lyrics & Romaji Settings
             Text(
-                text = "LYRICS",
+                text = "LYRICS & ROMAJI",
                 style = MaterialTheme.typography.labelMedium,
                 fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.primary,
@@ -343,12 +359,16 @@ fun SettingsScreen(
                 Column {
                     SettingsSwitchRow(
                         title = "Auto-show Romaji",
+                        subtitle = "Phonetic guide for non-Latin lyrics",
+                        icon = Icons.Default.Translate,
                         checked = autoShowRomanization,
                         onCheckedChange = { viewModel.setAutoShowRomanization(it) },
                     )
                     HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                     SettingsSwitchRow(
                         title = "Auto-scroll Synced Lyrics",
+                        subtitle = "Tip: Swipe artwork in Now Playing to view",
+                        icon = Icons.Default.Subtitles,
                         checked = autoSyncLyrics,
                         onCheckedChange = { viewModel.setAutoSyncLyrics(it) },
                     )
@@ -384,14 +404,28 @@ fun SettingsScreen(
                         else -> "Off"
                     }
                     SettingsRow(
-                        title = "Timer",
+                        title = "Sleep Timer",
+                        icon = Icons.Default.Timer,
                         value = sleepTimerText,
                         onClick = { showSleepTimerDialog = true },
                         isInteractive = true,
                     )
                     HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                     SettingsRow(
+                        title = "Background Battery",
+                        icon = Icons.Default.BatteryChargingFull,
+                        value = if (isUnrestrictedBattery) "Unrestricted ✓" else "Optimized • Tap to allow",
+                        onClick = {
+                            if (!isUnrestrictedBattery) {
+                                BatteryOptimizationHelper.requestIgnoreBatteryOptimizations(context)
+                            }
+                        },
+                        isInteractive = !isUnrestrictedBattery,
+                    )
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                    SettingsRow(
                         title = "Playback Disk Cache",
+                        icon = Icons.Default.Storage,
                         value = "$usedCacheSize / 150 MB",
                         onClick = { showClearCacheDialog = true },
                         isInteractive = true,
@@ -401,9 +435,9 @@ fun SettingsScreen(
 
             Spacer(modifier = Modifier.height(18.dp))
 
-            // 3. Application Info Box
+            // 3. Appearance & About Box
             Text(
-                text = "APPLICATION INFO",
+                text = "APPEARANCE & ABOUT",
                 style = MaterialTheme.typography.labelMedium,
                 fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -425,6 +459,7 @@ fun SettingsScreen(
                     }
                     SettingsRow(
                         title = "App Theme",
+                        icon = Icons.Default.Palette,
                         value = themeLabel,
                         onClick = { showThemeDialog = true },
                         isInteractive = true,
@@ -432,18 +467,8 @@ fun SettingsScreen(
 
                     HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                     SettingsRow(
-                        title = "Background Battery",
-                        value = if (isUnrestrictedBattery) "Unrestricted ✓" else "Optimized • Tap to allow",
-                        onClick = {
-                            if (!isUnrestrictedBattery) {
-                                BatteryOptimizationHelper.requestIgnoreBatteryOptimizations(context)
-                            }
-                        },
-                        isInteractive = !isUnrestrictedBattery,
-                    )
-                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-                    SettingsRow(
                         title = "Hardware Audio Offload",
+                        icon = Icons.Default.Memory,
                         value = "Enabled (DSP)",
                         onClick = null,
                         isInteractive = false,
@@ -451,6 +476,7 @@ fun SettingsScreen(
                     HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                     SettingsRow(
                         title = stringResource(R.string.settings_about),
+                        icon = Icons.Default.Info,
                         value = "v${com.asla.denge.BuildConfig.VERSION_NAME} (Déngé)",
                         onClick = null,
                         isInteractive = false,
@@ -716,6 +742,8 @@ private fun SettingsRow(
     onClick: (() -> Unit)?,
     isInteractive: Boolean = true,
     modifier: Modifier = Modifier,
+    subtitle: String? = null,
+    icon: ImageVector? = null,
 ) {
     val rowModifier = if (onClick != null) {
         modifier
@@ -733,12 +761,36 @@ private fun SettingsRow(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.SpaceBetween,
     ) {
-        Text(
-            text = title,
-            style = MaterialTheme.typography.bodyLarge,
-            color = MaterialTheme.colorScheme.onSurface,
-            modifier = Modifier.weight(1f, fill = false),
-        )
+        Row(
+            modifier = Modifier.weight(1f),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            if (icon != null) {
+                Icon(
+                    imageVector = icon,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.size(20.dp),
+                )
+                Spacer(modifier = Modifier.width(12.dp))
+            }
+            Column(modifier = Modifier.weight(1f, fill = false)) {
+                Text(
+                    text = title,
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = MaterialTheme.colorScheme.onSurface,
+                )
+                if (!subtitle.isNullOrBlank()) {
+                    Spacer(modifier = Modifier.height(2.dp))
+                    Text(
+                        text = subtitle,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+        }
+        Spacer(modifier = Modifier.width(8.dp))
         Row(verticalAlignment = Alignment.CenterVertically) {
             if (value.isNotEmpty()) {
                 Text(
@@ -766,21 +818,47 @@ private fun SettingsSwitchRow(
     title: String,
     checked: Boolean,
     onCheckedChange: (Boolean) -> Unit,
+    subtitle: String? = null,
+    icon: ImageVector? = null,
 ) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .clickable { onCheckedChange(!checked) }
-            .padding(vertical = 8.dp),
+            .padding(vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.SpaceBetween,
     ) {
-        Text(
-            text = title,
-            style = MaterialTheme.typography.bodyLarge,
-            color = MaterialTheme.colorScheme.onSurface,
+        Row(
             modifier = Modifier.weight(1f),
-        )
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            if (icon != null) {
+                Icon(
+                    imageVector = icon,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.size(20.dp),
+                )
+                Spacer(modifier = Modifier.width(12.dp))
+            }
+            Column(modifier = Modifier.weight(1f, fill = false)) {
+                Text(
+                    text = title,
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = MaterialTheme.colorScheme.onSurface,
+                )
+                if (!subtitle.isNullOrBlank()) {
+                    Spacer(modifier = Modifier.height(2.dp))
+                    Text(
+                        text = subtitle,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+        }
+        Spacer(modifier = Modifier.width(10.dp))
         Switch(
             checked = checked,
             onCheckedChange = onCheckedChange,

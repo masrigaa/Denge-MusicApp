@@ -243,4 +243,4 @@ These files/directories should **never** be modified without explicit approval:
 
 ---
 
-*Last updated: December 2026 • Development Guidelines Version 2.2.5*
+*Last updated: December 2026 • Development Guidelines Version 2.3.1*

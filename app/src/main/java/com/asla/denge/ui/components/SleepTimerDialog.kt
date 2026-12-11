@@ -115,10 +115,18 @@ fun SleepTimerDialog(
                         isEndOfTrack = !isEndOfTrack
                     },
                     shape = RoundedCornerShape(16.dp),
-                    color = if (isEndOfTrack) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f),
+                    color = if (isEndOfTrack) {
+                        MaterialTheme.colorScheme.primaryContainer
+                    } else {
+                        MaterialTheme.colorScheme.surfaceVariant
+                    },
                     border = BorderStroke(
-                        width = if (isEndOfTrack) 1.5.dp else 1.dp,
-                        color = if (isEndOfTrack) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant
+                        width = if (isEndOfTrack) 1.5.dp else 1.2.dp,
+                        color = if (isEndOfTrack) {
+                            MaterialTheme.colorScheme.primary
+                        } else {
+                            MaterialTheme.colorScheme.outline.copy(alpha = 0.65f)
+                        }
                     ),
                     modifier = Modifier
                         .fillMaxWidth()
@@ -134,8 +142,12 @@ fun SleepTimerDialog(
                         Text(
                             text = "End of track",
                             style = MaterialTheme.typography.bodyLarge,
-                            fontWeight = if (isEndOfTrack) FontWeight.Bold else FontWeight.Medium,
-                            color = if (isEndOfTrack) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
+                            fontWeight = if (isEndOfTrack) FontWeight.Bold else FontWeight.SemiBold,
+                            color = if (isEndOfTrack) {
+                                MaterialTheme.colorScheme.onPrimaryContainer
+                            } else {
+                                MaterialTheme.colorScheme.onSurface
+                            },
                         )
 
                         // Distinct selection circle (Radio Indicator)
